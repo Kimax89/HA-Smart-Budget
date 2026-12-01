@@ -1,5 +1,12 @@
 # Ændringslog
 
+## 0.2.13 — 2026-12-01
+
+- Filter-knap ved siden af Tilføj post på Budgetposter. Popup med synlige kolonner, Betales fra og Status; Alle er standard for begge dropdowns.
+- Anvend gemmer valgene i browseren og lukker vinduet. Nulstil gendanner alle kolonner/konti/statusser, rydder søgningen og lukker vinduet. Luk uden Anvend ændrer ikke det aktive filter.
+- Visningsvalg gemmes særskilt fra budget og regnskab. Ingen ændring af databaseformat, data- eller volumenplacering.
+- Permanent projektregel om bevaring af alle gemte budgetter og regnskaber. Ny CI-kontrol opdaterer en database fra den fastlåste tidligere udgave og kontrollerer historik, låste snapshots og regnskab efter opdatering, genstart og containerudskiftning.
+
 ## 0.2.12 — 2026-11-21
 
 - Konti og budgetposter er som standard klappet sammen, når kontooversigtens bredde kun tillader én konto pr. række. På bredere layout er de fortsat åbne som standard.

@@ -61,7 +61,7 @@
       <div id="messages" aria-live="polite"></div>
       <section id="content" aria-live="polite"><p>Henter budget…</p></section>
       <footer>
-        <span>Smart Budget · 0.2.12</span
+        <span>Smart Budget · 0.2.13</span
         ><span>Beløb i danske kroner · Personlige udgifter trækkes efter fordeling</span>
       </footer>
     </main>
@@ -80,5 +80,20 @@
       </form>
     </dialog>
     <div id="toast" class="toast" role="status" hidden></div>
+    <dialog id="item-filter-dialog" aria-labelledby="item-filter-title">
+      <form id="item-filter-form">
+        <div class="dialog-heading">
+          <h2 id="item-filter-title">Filter</h2>
+          <button type="button" id="item-filter-close" class="icon-button" aria-label="Luk filter">
+            ×
+          </button>
+        </div>
+        <div id="item-filter-fields"></div>
+        <div class="dialog-actions filter-dialog-actions">
+          <button type="button" id="item-filter-reset" class="secondary">Nulstil</button>
+          <button type="submit" class="primary">Anvend</button>
+        </div>
+      </form>
+    </dialog>
   </body>
 </html>

@@ -1090,3 +1090,47 @@ main {
     gap: 8px;
   }
 }
+
+#item-filter-dialog {
+  width: min(440px, calc(100vw - 28px));
+}
+.filter-columns {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  margin: 0;
+  padding: 14px;
+}
+.filter-columns legend {
+  padding: 0 5px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.filter-column-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.filter-column-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.filter-column-choice input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+  accent-color: var(--green);
+}
+.filter-dialog-actions {
+  justify-content: space-between;
+}
+@media (max-width: 360px) {
+  .filter-column-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -6,6 +6,7 @@ import { webcrypto } from 'node:crypto';
 import { calculate, validateBudget } from '../src/budget.js';
 import { BudgetStore } from '../src/store.js';
 import { fixture } from './fixtures.js';
+import * as itemFilterHelpers from '../public/item-filters.js';
 
 // Exercise the actual UI event handlers with a small DOM adapter and the real store.
 // This verifies persistence behavior, not visual layout or browser rendering.
@@ -35,6 +36,8 @@ function harness(store, now, canEdit = true) {
     showModal() {
       this.open = true;
     }
+    focus() {}
+    setSelectionRange() {}
   }
   const node = (name) => {
     if (!nodes.has(name)) nodes.set(name, new Element());
@@ -84,6 +87,11 @@ function harness(store, now, canEdit = true) {
   ])
     node('#edit-form').elements[name] = new Element();
   const window = new Element();
+  const preferences = new Map();
+  window.localStorage = {
+    getItem: (key) => preferences.get(key) ?? null,
+    setItem: (key, value) => preferences.set(key, value),
+  };
   const control = { fail: false, gate: null, puts: 0, month: null };
   const fetch = async (url, options) => {
     const match = /months\/(\d{4}-\d{2})(?:\/(close|reopen))?/.exec(url);
@@ -128,6 +136,7 @@ function harness(store, now, canEdit = true) {
     document,
     window,
     calculate,
+    ...itemFilterHelpers,
     validateBudget,
     fetch,
     structuredClone,
@@ -138,12 +147,13 @@ function harness(store, now, canEdit = true) {
     clearTimeout() {},
   });
   let source = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  source = source.replace(/^import[\s\S]*?;\r?\n/, '');
+  source = source.replace(/^import[\s\S]*?;\r?\n/gm, '');
   vm.runInContext(source, context);
   return {
     node,
     control,
     window,
+    preferences,
     action: (kind, value, id = '') => node(`action:${kind}:${value}:${id}`).emit('click'),
     async addPerson() {
       await this.action('add', 'people');
@@ -154,6 +164,61 @@ function harness(store, now, canEdit = true) {
     },
   };
 }
+test('filter popup applies and resets columns/account/status without changing a locked budget or ledger', async () => {
+  const store = new BudgetStore(':memory:');
+  try {
+    const state = fixture();
+    state.payments = ['one'];
+    let month = store.save('2030-01', state, store.get('2030-01').revision);
+    store.setClosed('2030-01', true, month.revision);
+    const original = store.db.prepare('SELECT * FROM months').all();
+    const ledger = store.ledger('2030');
+    const ui = harness(store, '2030-01-15T12:00:00Z');
+    await settle();
+    // Choose the saved historical month explicitly; startup skips a locked current month.
+    ui.node('#month').value = '2030-01';
+    await ui.node('#month').emit('change');
+    await ui.action('tab', 'items');
+    await ui.node('#item-filter-open').emit('click');
+    assert.equal(ui.node('#item-filter-dialog').open, true);
+    assert.match(ui.node('#item-filter-fields').innerHTML, /Vis kolonner/);
+    assert.match(ui.node('#content').innerHTML, /Betales fra<\/th>/);
+    await ui.node('#item-filter-close').emit('click');
+    assert.equal(ui.preferences.size, 0);
+    await ui.node('#item-filter-open').emit('click');
+    const form = ui.node('#item-filter-form');
+    form.elements.accountId = { value: 'a-account' };
+    form.elements.status = { value: 'paid' };
+    form.querySelectorAll = () => [{ value: 'name' }, { value: 'status' }];
+    await form.emit('submit');
+    assert.equal(ui.node('#item-filter-dialog').open, false);
+    const filtered = ui.node('#content').innerHTML;
+    assert.match(filtered, /Fælles regning A/);
+    assert.doesNotMatch(filtered, /Fælles regning B|Personlig regning|Betales fra<\/th>/);
+    assert.deepEqual(itemFilterHelpers.loadItemFilters(ui.window.localStorage), {
+      columns: ['name', 'status'],
+      accountId: 'a-account',
+      status: 'paid',
+    });
+    ui.node('#filter').value = 'Ingen resultater';
+    await ui.node('#filter').emit('input');
+    await ui.node('#item-filter-open').emit('click');
+    await ui.node('#item-filter-reset').emit('click');
+    assert.equal(ui.node('#item-filter-dialog').open, false);
+    assert.match(ui.node('#content').innerHTML, /Fælles regning B/);
+    assert.match(ui.node('#content').innerHTML, /Betales fra<\/th>/);
+    assert.deepEqual(
+      itemFilterHelpers.loadItemFilters(ui.window.localStorage),
+      itemFilterHelpers.defaultItemFilters(),
+    );
+    assert.equal(ui.control.puts, 0);
+    assert.deepEqual(store.db.prepare('SELECT * FROM months').all(), original);
+    assert.deepEqual(store.ledger('2030'), ledger);
+  } finally {
+    store.close();
+  }
+});
+
 test('overview-only readers can navigate months without editing controls or budget changes', async () => {
   const store = new BudgetStore(':memory:');
   try {

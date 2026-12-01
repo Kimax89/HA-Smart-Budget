@@ -1,4 +1,20 @@
 import { calculate, validateBudget } from './budget.js';
+import {
+  itemColumns,
+  itemFilterStatuses,
+  defaultItemFilters,
+  normalizeItemFilters,
+  loadItemFilters,
+  saveItemFilters,
+  matchesItemFilters,
+} from './item-filters.js';
+let filterStorage;
+try {
+  filterStorage = window.localStorage;
+} catch {
+  /* Use session-only filters if storage is blocked. */
+}
+let itemFilters = loadItemFilters(filterStorage);
 const $ = (selector) => document.querySelector(selector);
 const esc = (value) =>
   String(value ?? '').replace(
@@ -232,8 +248,8 @@ function personLabel(p, n = 0) {
 function panel(title, subtitle, body, action = '') {
   return `<div class="panel"><div class="panel-heading"><div><h2>${title}</h2>${subtitle ? `<p>${subtitle}</p>` : ''}</div>${action}</div>${body}</div>`;
 }
-function table(headers, rows) {
-  return `<div class="table-scroll"><table><thead><tr>${headers.map((h, i) => `<th${i > 0 ? ' class="num"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+function table(headers, rows, numericColumns) {
+  return `<div class="table-scroll"><table><thead><tr>${headers.map((h, i) => `<th${(numericColumns?.[i] ?? i > 0) ? ' class="num"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function empty(title, text, action = '') {
   return `<div class="empty"><h2>${title}</h2>${text}${action}</div>`;
@@ -435,82 +451,126 @@ function paymentAction(line) {
     '</button> '
   );
 }
+function itemCellValues(item) {
+  return {
+    name: `<strong>${editName('items', item)}</strong><br><span class="muted small">${labels[item.interval]} · ${item.mode === 'monthly' ? 'Fordelt pr. måned' : 'Kun betalingsmåned'}</span>`,
+    category: esc(
+      state.categories.find((category) => category.id === item.categoryId)?.name ?? 'Uden kategori',
+    ),
+    person:
+      item.kind === 'shared'
+        ? 'Fælles'
+        : esc(state.people.find((person) => person.id === item.personId)?.name),
+    account: esc(state.accounts.find((account) => account.id === item.accountId)?.name),
+    amount: kr(item.amount),
+    monthly: kr(item.monthlyAmount),
+    dueDate: item.dueDate ? item.dueDate.split('-').reverse().join('.') : '—',
+    status: paymentBadge(item),
+    actions: paymentAction(item) + rowActions('items', item.id),
+  };
+}
 function itemsView(r) {
-  const rows = byName(r.lines).filter((i) =>
-    (
-      i.name +
-      ' ' +
-      (state.accounts.find((a) => a.id === i.accountId)?.name ?? '') +
-      ' ' +
-      (state.categories.find((c) => c.id === i.categoryId)?.name ?? '')
-    )
-      .toLowerCase()
-      .includes(filter.toLowerCase()),
+  const rows = byName(r.lines).filter(
+    (item) =>
+      matchesItemFilters(item, itemFilters) &&
+      (
+        item.name +
+        ' ' +
+        (state.accounts.find((account) => account.id === item.accountId)?.name ?? '') +
+        ' ' +
+        (state.categories.find((category) => category.id === item.categoryId)?.name ?? '')
+      )
+        .toLowerCase()
+        .includes(filter.toLowerCase()),
   );
+  const columns = itemColumns.filter((column) => itemFilters.columns.includes(column.id));
   const tools =
     '<div class="section-tools"><label class="sr-only" for="filter">Søg i budgetposter</label><input id="filter" type="search" placeholder="Søg i poster, konti eller kategorier…" value="' +
     esc(filter) +
     '"><button class="secondary" id="manage-categories">Administrer kategorier</button></div>';
-  const body = rows.length
-    ? table(
-        [
-          'Post',
-          'Kategori',
-          'Type / person',
-          'Betales fra',
-          'Pr. regning',
-          'Denne måned',
-          'Betalingsdato',
-          'Status',
-          'Handling',
-        ],
-        rows
-          .map(
-            (i) =>
-              '<tr><td><strong>' +
-              editName('items', i) +
-              '</strong><br><span class="muted small">' +
-              labels[i.interval] +
-              ' · ' +
-              (i.mode === 'monthly' ? 'Fordelt pr. måned' : 'Kun betalingsmåned') +
-              '</span></td><td class="num">' +
-              esc(state.categories.find((c) => c.id === i.categoryId)?.name ?? 'Uden kategori') +
-              '</td><td class="num">' +
-              (i.kind === 'shared'
-                ? 'Fælles'
-                : esc(state.people.find((p) => p.id === i.personId)?.name)) +
-              '</td><td class="num">' +
-              esc(state.accounts.find((a) => a.id === i.accountId)?.name) +
-              '</td><td class="num">' +
-              kr(i.amount) +
-              '</td><td class="num strong">' +
-              kr(i.monthlyAmount) +
-              '</td><td class="num">' +
-              (i.dueDate ? i.dueDate.split('-').reverse().join('.') : '—') +
-              '</td><td class="num">' +
-              paymentBadge(i) +
-              '</td><td class="num">' +
-              paymentAction(i) +
-              rowActions('items', i.id) +
-              '</td></tr>',
-          )
-          .join(''),
-      )
-    : empty(
-        'Ingen budgetposter fundet',
-        state.accounts.length
+  let body;
+  if (!columns.length)
+    body = empty('Ingen kolonner valgt', 'Vælg kolonner med Filter for at vise tabellen.');
+  else if (!rows.length)
+    body = empty(
+      'Ingen budgetposter fundet',
+      r.lines.length
+        ? 'Prøv at ændre søgningen eller nulstille filteret.'
+        : state.accounts.length
           ? 'Tilføj den første udgift for at beregne fordelingen.'
           : 'Opret en konto, før du tilføjer udgifter.',
-      );
+    );
+  else
+    body = table(
+      columns.map((column) => column.label),
+      rows
+        .map((item) => {
+          const cells = itemCellValues(item);
+          return (
+            '<tr>' +
+            columns
+              .map(
+                (column) =>
+                  `<td${column.id === 'name' ? '' : ' class="num"'}>${cells[column.id]}</td>`,
+              )
+              .join('') +
+            '</tr>'
+          );
+        })
+        .join(''),
+      columns.map((column) => column.id !== 'name'),
+    );
   return (
     tools +
     panel(
       'Budgetposter',
       'Beløbet er pr. regning. Månedens budget afhænger af interval og fordelingsvalg.',
       body,
-      addButton('items', '+ Tilføj post'),
+      '<div class="actions">' +
+        addButton('items', '+ Tilføj post') +
+        '<button type="button" class="secondary" id="item-filter-open" aria-haspopup="dialog">Filter</button></div>',
     )
   );
+}
+function openItemFilters() {
+  if (!canEdit || tab !== 'items') return;
+  const accounts = [
+    ['', 'Alle'],
+    ...byName(state.accounts).map((account) => [account.id, account.name]),
+  ];
+  if (
+    itemFilters.accountId &&
+    !state.accounts.some((account) => account.id === itemFilters.accountId)
+  )
+    accounts.push([itemFilters.accountId, 'Valgt konto findes ikke denne måned']);
+  $('#item-filter-fields').innerHTML =
+    '<fieldset class="filter-columns"><legend>Vis kolonner</legend><div class="filter-column-grid">' +
+    itemColumns
+      .map(
+        (column) =>
+          `<label class="filter-column-choice"><input type="checkbox" name="columns" value="${column.id}" ${itemFilters.columns.includes(column.id) ? 'checked' : ''}>${column.label}</label>`,
+      )
+      .join('') +
+    '</div></fieldset>' +
+    field('Betales fra', select('accountId', accounts, itemFilters.accountId)) +
+    field(
+      'Status',
+      select(
+        'status',
+        itemFilterStatuses.map((status) => [status.id, status.label]),
+        itemFilters.status,
+      ),
+    );
+  $('#item-filter-dialog').showModal();
+}
+function applyItemFilters(next, reset = false) {
+  itemFilters = normalizeItemFilters(next);
+  if (reset) filter = '';
+  const saved = saveItemFilters(filterStorage, itemFilters);
+  $('#item-filter-dialog').close();
+  render();
+  if (!saved) toast('Filteret er anvendt i denne fane. Browseren tillader ikke at gemme valget.');
+  $('#item-filter-open')?.focus();
 }
 function categoriesView(r) {
   const rows = state.categories
@@ -629,6 +689,7 @@ function render() {
     .querySelectorAll('[data-payment]')
     .forEach((b) => b.addEventListener('click', () => togglePayment(b.dataset.payment)));
   bindAccountPanels();
+  $('#item-filter-open')?.addEventListener('click', openItemFilters);
   $('#manage-categories')?.addEventListener('click', () => {
     tab = 'categories';
     render();
@@ -976,6 +1037,19 @@ window.addEventListener('beforeunload', (event) => {
     event.preventDefault();
     event.returnValue = '';
   }
+});
+$('#item-filter-close').addEventListener('click', () => $('#item-filter-dialog').close());
+$('#item-filter-reset').addEventListener('click', () =>
+  applyItemFilters(defaultItemFilters(), true),
+);
+$('#item-filter-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const form = event.target;
+  applyItemFilters({
+    columns: [...form.querySelectorAll('[name="columns"]:checked')].map((input) => input.value),
+    accountId: form.elements.accountId.value,
+    status: form.elements.status.value,
+  });
 });
 $('#month').value = month;
 load(month, { useDefaultMonth: true });

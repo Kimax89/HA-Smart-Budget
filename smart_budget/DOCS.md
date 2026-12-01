@@ -127,7 +127,7 @@ Home Assistant og Docker bruger samme kode. Ved bygning til Home Assistant bruge
 
 ## Første version
 
-Programmet starter med et tomt budget. Testene bruger opdigtede personer og beløb. Ekstra funktioner som særskilt backup/gendannelse, eksport og ændringslog er ikke implementeret og afventer godkendelse. Version 0.2.12 skal afprøves på en rigtig Home Assistant-installation; en lokal Node-test erstatter ikke denne kontrol.
+Programmet starter med et tomt budget. Testene bruger opdigtede personer og beløb. Ekstra funktioner som særskilt backup/gendannelse, eksport og ændringslog er ikke implementeret og afventer godkendelse. Version 0.2.13 skal afprøves på en rigtig Home Assistant-installation; en lokal Node-test erstatter ikke denne kontrol.
 
 ## Drift, backup og support
 
@@ -142,3 +142,15 @@ Udviklingskontrol: kør npm ci, npm run format:check og npm test i smart_budget.
 Ved åbning vælges den aktuelle måned. Er den afsluttet, vises den efterfølgende måned i stedet. Du kan stadig vælge afsluttede måneder manuelt.
 
 Dark mode slås til og fra med kontakten til venstre for menuknappen. Headerens farver bevares. Valget gemmes i den aktuelle browser; nye browsere starter i lyst tema.
+
+## Filter på Budgetposter
+
+Vælg **Filter** ved siden af **+ Tilføj post**. Afkryds de kolonner, du vil se, vælg en konto under **Betales fra** og vælg eventuelt en betalingsstatus. Første valg i begge dropdowns er **Alle**. Konto og status kombineres med søgefeltet på siden. **Ingen betaling denne måned** vælger poster, der kun har en hensættelse i den valgte måned.
+
+**Anvend** gemmer filteret i den aktuelle browser og lukker popupvinduet. **Nulstil** viser alle kolonner, vælger Alle konti og Alle statusser, rydder søgefeltet og lukker popupvinduet. Lukker du med krydset eller Escape uden Anvend, ændres filteret ikke. Hvis ingen kolonner er valgt, kan du åbne Filter igen for at vise tabellen.
+
+Filtervalgene gælder på tværs af måneder i samme browser og bevares efter genindlæsning. De er lokale visningsindstillinger og synkroniseres ikke mellem browsere. Hvis browseren blokerer lokal lagring, virker filteret stadig i den åbne fane. Filtre ændrer ikke beløb, gemte budgetter, betalingsmarkeringer eller regnskab, og kan også bruges på låste måneder.
+
+## Databevaring ved opdateringer
+
+Alle opdateringer skal bevare gemte budgetter og regnskabsdata i Home Assistant. Kravet er en fast regel i projektets AGENTS.md. Databasen og dens vedvarende /data-placering ændres ikke af filterfunktionen. CI kontrollerer nu også data oprettet med en fastlåst tidligere udgave, herunder åbne/låste måneder og regnskaber, efter opdatering, genstart og udskiftning af containeren.
