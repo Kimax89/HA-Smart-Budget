@@ -527,8 +527,9 @@ function itemsView(r) {
       'Beløbet er pr. regning. Månedens budget afhænger af interval og fordelingsvalg.',
       body,
       '<div class="actions">' +
+        '<button type="button" class="secondary" id="item-filter-open" aria-haspopup="dialog">Filter</button>' +
         addButton('items', '+ Tilføj post') +
-        '<button type="button" class="secondary" id="item-filter-open" aria-haspopup="dialog">Filter</button></div>',
+        '</div>',
     )
   );
 }

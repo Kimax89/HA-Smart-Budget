@@ -1,5 +1,9 @@
 # Ændringslog
 
+## 0.2.14 — 2026-12-01
+
+- Flyttet Filter-knappen til venstre for Tilføj post. Ingen ændring af gemte budgetter, regnskab eller filtervalg.
+
 ## 0.2.13 — 2026-12-01
 
 - Filter-knap ved siden af Tilføj post på Budgetposter. Popup med synlige kolonner, Betales fra og Status; Alle er standard for begge dropdowns.
