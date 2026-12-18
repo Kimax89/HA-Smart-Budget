@@ -212,7 +212,8 @@ async function toggleClosed() {
     }
     loaded = await api(`months/${month}/${action}`, 'POST', { revision: loaded.revision });
     state = structuredClone(loaded.state);
-    ledger = tab === 'ledger' ? await api(`ledger?year=${month.slice(0, 4)}`) : undefined;
+    ledger = undefined;
+    if (tab === 'ledger') await loadLedger();
     toast(
       action === 'close' ? 'Måneden er afsluttet og med i regnskabet.' : 'Måneden er genåbnet.',
     );
@@ -1087,8 +1088,17 @@ $('#conflict-reload').addEventListener('click', async () => {
   try {
     const latest = await api('months/' + month);
     loaded = latest;
-    state = structuredClone(latest.state);
+    state = structuredClone(
+      latest.state ?? {
+        people: latest.result.people,
+        accounts: latest.result.accounts,
+        items: latest.result.lines,
+        categories: [],
+        payments: [],
+      },
+    );
     canEdit = latest.permissions?.canEdit === true;
+    if (!canEdit) tab = 'overview';
     dirty = false;
     conflict = false;
     errorMessage = '';

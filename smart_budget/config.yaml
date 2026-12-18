@@ -9,7 +9,6 @@ arch:
 stage: experimental
 backup: cold
 hassio_api: true
-hassio_role: default
 ingress: true
 panel_icon: mdi:wallet-outline
 panel_title: Smart Budget
