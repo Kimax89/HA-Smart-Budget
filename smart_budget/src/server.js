@@ -8,6 +8,7 @@ import {
   checkIngressAccess,
   checkOverviewRequest,
   validateIngressAccess,
+  verifySupervisor,
 } from './ingress-access.js';
 
 const publicDir = fileURLToPath(new URL('../public/', import.meta.url));
@@ -31,7 +32,7 @@ async function body(req) {
   const chunks = [];
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > 1_000_000) throw new BudgetError('Budgettet er for stort.', 413);
+    if (size > 4_000_000) throw new BudgetError('Budgettet er for stort.', 413);
     chunks.push(chunk);
   }
   try {
@@ -58,8 +59,14 @@ export function createServer(store, { ingressOnly = false, ingressAccess = 'all'
       const permissions = checkIngressAccess(req, ingressOnly, ingressAccess);
       const url = new URL(req.url, 'http://localhost');
       checkOverviewRequest(req, url.pathname, permissions);
-      if (req.method === 'GET' && url.pathname === '/api/health')
+      if (req.method === 'GET' && url.pathname === '/api/health') {
+        try {
+          store.db.prepare('SELECT month FROM months LIMIT 1').get();
+        } catch {
+          return json(503, { status: 'unavailable' });
+        }
         return json(200, { status: 'ok' });
+      }
       if (req.method === 'GET' && url.pathname === '/api/ledger')
         return json(200, store.ledger(url.searchParams.get('year') ?? ''));
       const match = /^\/api\/months\/(\d{4}-\d{2})(?:\/(close|reopen))?$/.exec(url.pathname);
@@ -115,6 +122,10 @@ export function createServer(store, { ingressOnly = false, ingressAccess = 'all'
   });
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await verifySupervisor(
+    process.env.INGRESS_ONLY === 'true' ? (process.env.INGRESS_ACCESS ?? 'all') : 'all',
+    process.env.SUPERVISOR_TOKEN,
+  );
   const dataDir = process.env.DATA_DIR ?? './data';
   await mkdir(dataDir, { recursive: true });
   const store = new BudgetStore(path.join(dataDir, 'budget.sqlite'));

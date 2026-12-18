@@ -1,3 +1,11 @@
+## 0.2.15
+
+- Verificerer Supervisor 2026.10.4+ før administratorroller bruges.
+- Bevarer lokale kladder ved revisionskonflikter og tilbyder sikker genindlæsning.
+- Ignorerer forældede regnskabssvar efter årsskift.
+- Tillader gyldige store Unicode-budgetter og kontrollerer databasens tilgængelighed i sundhedstjekket.
+- Ingen ændring af databaseskema, gemte måneder eller regnskabssnapshots.
+
 # Ændringslog
 
 ## 0.2.14 — 2026-12-01

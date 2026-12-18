@@ -34,3 +34,12 @@ Indstillingen gælder kun Home Assistant-installationen. Standalone Docker har f
 4. Vælg all igen, gem og genstart, hvis alle skal have adgang.
 
 Automatiske tests dækker politik, proxygrænse, manglende grupper, eksisterende indstillinger og HTTP-læsning/-ændring i container. En simuleret proxy er ikke en test af din installerede Home Assistant-session eller sidepanelregistrering.
+
+
+## Sikkerhed og databevaring fra 0.2.15
+
+Administratorroller kræver verificeret Supervisor 2026.10.4 eller nyere. Appen læser /supervisor/info med Supervisor-token og standardrollen (hassio_api: true); ingen administratorrolle eller Core API-adgang kræves. Ved ukendt/ældre version eller utilgængeligt API afvises opstart i admins/admins_edit, før databasen åbnes. all og standalone behøver ikke versionskaldet. Opdater Supervisor før disse adgangsvalg anvendes.
+
+Ved revisionskonflikt åbner Løs konflikt en dialog med den bevarede lokale kladde. Kopiér den før Hent nyeste måned, som kræver bekræftelse og aldrig overskriver serverens gemte data. Mislykket genindlæsning bevarer kladden.
+
+Sundhedstjekket udfører en let læsning af months-tabellen og giver 503 ved databasefejl. Der udføres ingen automatisk reparation eller nulstilling. HTTP-grænsen er 4 MB, som rummer de validerede antal poster og Unicode-navne. Databaseskema, /data, slug og historiske snapshots er uændrede.

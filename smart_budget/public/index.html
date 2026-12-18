@@ -61,7 +61,7 @@
       <div id="messages" aria-live="polite"></div>
       <section id="content" aria-live="polite"><p>Henter budget…</p></section>
       <footer>
-        <span>Smart Budget · 0.2.14</span
+        <span>Smart Budget · 0.2.15</span
         ><span>Beløb i danske kroner · Personlige udgifter trækkes efter fordeling</span>
       </footer>
     </main>
@@ -78,6 +78,16 @@
           ><button type="submit" class="primary">Anvend</button>
         </div>
       </form>
+    </dialog>
+    <dialog id="conflict-dialog" aria-labelledby="conflict-title">
+      <h2 id="conflict-title">Måneden er ændret i en anden fane</h2>
+      <p>
+        Din lokale kladde er bevaret. Kopiér den før genindlæsning. Serverens gemte data overskrives
+        ikke.
+      </p>
+      <label>Lokal kladde<textarea id="conflict-draft" readonly rows="12"></textarea></label>
+      <button id="conflict-cancel" type="button">Behold kladde</button>
+      <button id="conflict-reload" type="button">Hent nyeste måned</button>
     </dialog>
     <div id="toast" class="toast" role="status" hidden></div>
     <dialog id="item-filter-dialog" aria-labelledby="item-filter-title">

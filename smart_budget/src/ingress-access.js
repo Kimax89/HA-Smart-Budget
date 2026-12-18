@@ -68,3 +68,22 @@ export function checkOverviewRequest(request, pathname, permissions) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   process.stdout.write(readIngressAccess(process.argv[2]));
 }
+
+export async function verifySupervisor(access, token, request = fetch) {
+  if (access === 'all') return;
+  if (!token) throw new Error('Supervisor-version kunne ikke verificeres.');
+  const r = await request('http://supervisor/supervisor/info', {
+    headers: { Authorization: 'Bearer ' + token },
+    signal: AbortSignal.timeout(10000),
+    redirect: 'error',
+  });
+  const data = await r.json();
+  const v = /^(\d{4})\.(\d{1,2})\.(\d+)$/.exec(data?.data?.version ?? '');
+  if (
+    !r.ok ||
+    data.result !== 'ok' ||
+    !v ||
+    Number(v[1]) * 100000 + Number(v[2]) * 1000 + Number(v[3]) < 202610004
+  )
+    throw new Error('Administratoradgang kræver verificeret Supervisor 2026.10.4 eller nyere.');
+}

@@ -37,6 +37,8 @@ let loaded,
   busy = false,
   errorMessage = '',
   filter = '';
+let ledgerRequest = 0;
+let conflict = false;
 let editing,
   toastTimer,
   saving = false;
@@ -102,11 +104,25 @@ async function api(route, method = 'GET', data) {
     body: data ? JSON.stringify(data) : undefined,
   });
   const result = await response.json();
-  if (!response.ok) throw new Error(result.error ?? 'Kunne ikke kontakte serveren.');
+  if (!response.ok) {
+    const error = new Error(result.error ?? 'Kunne ikke kontakte serveren.');
+    error.status = response.status;
+    throw error;
+  }
   return result;
 }
 function currentResult() {
   return !canEdit || loaded.closed ? loaded.result : calculate(state, month);
+}
+async function loadLedger() {
+  const request = ++ledgerRequest,
+    year = month.slice(0, 4);
+  const value = await api('ledger?year=' + year);
+  if (request === ledgerRequest && year === month.slice(0, 4)) ledger = value;
+}
+function resolveConflict() {
+  $('#conflict-draft').value = JSON.stringify({ month, state }, null, 2);
+  $('#conflict-dialog').showModal();
 }
 async function load(target, { useDefaultMonth = false } = {}) {
   if (busy) {
@@ -128,6 +144,7 @@ async function load(target, { useDefaultMonth = false } = {}) {
       target = next.toISOString().slice(0, 7);
       result = await api(`months/${target}`);
     }
+    ++ledgerRequest;
     month = target;
     loaded = result;
     canEdit = result.permissions?.canEdit === true;
@@ -142,9 +159,10 @@ async function load(target, { useDefaultMonth = false } = {}) {
       },
     );
     dirty = false;
+    conflict = false;
     ledger = undefined;
     $('#month').value = month;
-    if (tab === 'ledger') ledger = await api(`ledger?year=${month.slice(0, 4)}`);
+    if (tab === 'ledger') await loadLedger();
   } catch (error) {
     errorMessage = error.message;
     $('#month').value = month;
@@ -166,6 +184,7 @@ async function save() {
     dirty = false;
     return true;
   } catch (error) {
+    conflict = error.status === 409;
     errorMessage = error.message;
     return false;
   } finally {
@@ -210,9 +229,9 @@ function renderStatus() {
       ? `<button id="close-month" class="secondary" ${busy ? 'disabled' : ''}>${loaded.closed ? 'Genåbn måned' : 'Afslut måned'}</button>`
       : '';
   $('#status').innerHTML = loaded
-    ? `<div class="status-text"><span class="badge ${loaded.closed ? 'closed' : ''}">${loaded.closed ? '● Afsluttet og låst' : '○ Åben måned'}</span><span role="status">${!canEdit ? 'Kun visning' : saving ? 'Gemmer…' : busy ? 'Arbejder…' : dirty ? (errorMessage ? 'Kunne ikke gemme' : 'Afventer lagring') : loaded.saved ? 'Gemt' : loaded.sourceMonth ? `Automatisk lagring · udgangspunkt fra ${esc(monthName(loaded.sourceMonth))}` : 'Ændringer gemmes automatisk'}</span></div><div class="actions">${!loaded.closed && dirty && errorMessage ? `<button id="save" class="primary" ${!dirty || busy ? 'disabled' : ''}>Prøv at gemme igen</button>` : ''}</div>`
+    ? `<div class="status-text"><span class="badge ${loaded.closed ? 'closed' : ''}">${loaded.closed ? '● Afsluttet og låst' : '○ Åben måned'}</span><span role="status">${!canEdit ? 'Kun visning' : saving ? 'Gemmer…' : busy ? 'Arbejder…' : dirty ? (errorMessage ? 'Kunne ikke gemme' : 'Afventer lagring') : loaded.saved ? 'Gemt' : loaded.sourceMonth ? `Automatisk lagring · udgangspunkt fra ${esc(monthName(loaded.sourceMonth))}` : 'Ændringer gemmes automatisk'}</span></div><div class="actions">${!loaded.closed && dirty && errorMessage ? `<button id="save" class="primary" ${!dirty || busy ? 'disabled' : ''}>${conflict ? 'Løs konflikt' : 'Prøv at gemme igen'}</button>` : ''}</div>`
     : '<span class="muted">Henter budget…</span>';
-  $('#save')?.addEventListener('click', save);
+  $('#save')?.addEventListener('click', () => (conflict ? resolveConflict() : save()));
   $('#close-month')?.addEventListener('click', toggleClosed);
   $('#prev').disabled = busy || month === '2000-01';
   $('#next').disabled = busy || month === '2199-12';
@@ -1014,7 +1033,7 @@ document.querySelectorAll('[data-tab]').forEach((button) =>
     render();
     if (tab === 'ledger') {
       try {
-        ledger = await api(`ledger?year=${month.slice(0, 4)}`);
+        await loadLedger();
         render();
       } catch (error) {
         errorMessage = error.message;
@@ -1054,3 +1073,30 @@ $('#item-filter-form').addEventListener('submit', (event) => {
 });
 $('#month').value = month;
 load(month, { useDefaultMonth: true });
+
+$('#conflict-cancel').addEventListener('click', () => $('#conflict-dialog').close());
+$('#conflict-reload').addEventListener('click', async () => {
+  if (
+    busy ||
+    !confirm(
+      'Har du kopieret kladden, eller vil du kassere den? Den lokale kladde erstattes af serverens nyeste måned.',
+    )
+  )
+    return;
+  busy = true;
+  try {
+    const latest = await api('months/' + month);
+    loaded = latest;
+    state = structuredClone(latest.state);
+    canEdit = latest.permissions?.canEdit === true;
+    dirty = false;
+    conflict = false;
+    errorMessage = '';
+    $('#conflict-dialog').close();
+  } catch (error) {
+    errorMessage = error.message;
+  } finally {
+    busy = false;
+    render();
+  }
+});

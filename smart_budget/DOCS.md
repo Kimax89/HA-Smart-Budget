@@ -154,3 +154,11 @@ Filtervalgene gælder på tværs af måneder i samme browser og bevares efter ge
 ## Databevaring ved opdateringer
 
 Alle opdateringer skal bevare gemte budgetter og regnskabsdata i Home Assistant. Kravet er en fast regel i projektets AGENTS.md. Databasen og dens vedvarende /data-placering ændres ikke af filterfunktionen. CI kontrollerer nu også data oprettet med en fastlåst tidligere udgave, herunder åbne/låste måneder og regnskaber, efter opdatering, genstart og udskiftning af containeren.
+
+## Sikkerhed og databevaring fra 0.2.15
+
+Administratorroller kræver verificeret Supervisor 2026.10.4 eller nyere. Appen læser /supervisor/info med Supervisor-token og standardrollen (hassio_api: true); ingen administratorrolle eller Core API-adgang kræves. Ved ukendt/ældre version eller utilgængeligt API afvises opstart i admins/admins_edit, før databasen åbnes. all og standalone behøver ikke versionskaldet. Opdater Supervisor før disse adgangsvalg anvendes.
+
+Ved revisionskonflikt åbner Løs konflikt en dialog med den bevarede lokale kladde. Kopiér den før Hent nyeste måned, som kræver bekræftelse og aldrig overskriver serverens gemte data. Mislykket genindlæsning bevarer kladden.
+
+Sundhedstjekket udfører en let læsning af months-tabellen og giver 503 ved databasefejl. Der udføres ingen automatisk reparation eller nulstilling. HTTP-grænsen er 4 MB, som rummer de validerede antal poster og Unicode-navne. Databaseskema, /data, slug og historiske snapshots er uændrede.
