@@ -19,7 +19,7 @@ store.close();"
 
 if [[ "$variant" == Dockerfile ]]; then
     docker network create --subnet 172.30.32.0/24 budget-ci
-    docker run -d --name budget-supervisor --network budget-ci --network-alias supervisor --entrypoint node budget-check -e "require('http').createServer((req,res)=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify({result:'ok',data:{version:'2026.10.4'}}))}).listen(80,'0.0.0.0')"
+    docker run -d --name budget-supervisor --network budget-ci --ip 172.30.32.5 --network-alias supervisor --entrypoint node budget-check -e "require('http').createServer((req,res)=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify({result:'ok',data:{version:'2026.10.4'}}))}).listen(80,'0.0.0.0')"
     docker run -d --init -e SUPERVISOR_TOKEN=ci-test-token --name "$container" --network budget-ci --ip 172.30.32.3 -v "$volume:/data" budget-check
     request() {
         docker run --rm --network budget-ci --ip 172.30.32.2 --entrypoint node budget-check -e "fetch('http://budget-ci:8099/$1').then(async r=>{if(!r.ok)process.exit(1);console.log(await r.text())}).catch(()=>process.exit(1))"
