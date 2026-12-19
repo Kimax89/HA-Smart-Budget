@@ -1,6 +1,6 @@
 # Vendor security rebuild: identical Alpine recipe for both supported architectures.
 FROM alpine:3.25 AS busybox-security
-ENV JOBS=2 SUDO_APK=apk
+ENV JOBS=2 SUDO_APK=apk REPODEST=/packages
 RUN apk add --no-cache alpine-sdk git perl zip linux-headers openssl-dev utmps-dev utmps-static
 WORKDIR /aports
 RUN git init \
@@ -9,10 +9,10 @@ RUN git init \
     && git checkout --detach FETCH_HEAD
 WORKDIR /aports/main/busybox
 RUN abuild-keygen -a -n \
-    && cp /root/.abuild/*.pub /etc/apk/keys/ \
+    && cp /root/.config/abuild/*.pub /etc/apk/keys/ \
     && abuild -F -r \
     && mkdir /out \
-    && cp /root/packages/main/*/busybox-1.38.0-r13.apk /root/packages/main/*/busybox-binsh-1.38.0-r13.apk /root/packages/main/*/ssl_client-1.38.0-r13.apk /root/.abuild/*.pub /out/
+    && cp /packages/main/*/busybox-1.38.0-r13.apk /packages/main/*/busybox-binsh-1.38.0-r13.apk /packages/main/*/ssl_client-1.38.0-r13.apk /root/.config/abuild/*.pub /out/
 
 # Home Assistant build: only the Supervisor Ingress proxy may connect.
 FROM node:24.24.0-alpine3.25
