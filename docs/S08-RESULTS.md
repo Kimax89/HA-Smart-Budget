@@ -2,7 +2,7 @@
 
 ## Status
 
-**Rettet og verificeret på arbejdsgrenen – ikke frigivet.** Alle fire scanninger, alle fire native runtime-kontroller og begge tidligere-release-opgraderinger består for kodecommit `218eb171bd78420998c5e9a425e9c652a0734717`. S08 står Til kontrol frem til frigivelse; ingen brugerinstallation er opdateret.
+**Afsluttet i frigivelse 0.2.16 til main via PR #1.** Alle fire scanninger, alle fire native runtime-kontroller og begge tidligere-release-opgraderinger består for kodecommit `218eb171bd78420998c5e9a425e9c652a0734717`. Brugeren har den 19. december 2026 godkendt frigivelse til main og fravalgt faktisk HA-adgangstest som frigivelseskrav. Frigivelsen ændrer ikke automatisk en eksisterende brugerinstallation.
 
 ## Valgt runtime og proveniens
 
@@ -52,6 +52,6 @@ Den oprindelige kontrol fandt 109 forekomster, heraf 66 High/Critical, pr. bille
 - Databasekode, beregningsregler, betalingslogik, entrypoint, slug, `/data` og volumenidentitet er uændrede i S08. Ingen datamigrering er nødvendig.
 - Formatkontrol og HA-app-linter består i Linux-CI. Lokal formatkontrol består med `--end-of-line auto`; standardkontrollen melder kun om Windows-linjeskift fra Git-indstillingen `core.autocrlf=true`. Ingen masseomformatering af eksisterende filer er udført.
 
-Faktisk HA-afprøvning (S01) afventer fortsat en testinstallation og er ikke erstattet af disse CI-kontroller. Ingen brugerinstallation eller produktionsdatabase ændres under arbejdet på kontrolgrenen.
+Faktisk HA-afprøvning (S01) er ikke udført og er efter brugerens beslutning fravalgt som krav for denne frigivelse. CI-kontrollerne erstatter ikke en faktisk HA-test. Ingen brugerinstallation eller produktionsdatabase opdateres af Git-merge til main.
 
-0.2.16 er fortsat markeret **ikke frigivet**. Den ugentlige scanning bliver først aktiv, når workflowet findes på main. Rapporternes artifacts opbevares i 30 dage; kildecommit, dato og ovenstående run-links gør det tydeligt, hvilken bygning dokumentationen vedrører. Efterfølgende dokumentationsrettelser ændrer ikke det testede runtime-indhold.
+0.2.16 frigives fra main via [PR #1](https://github.com/Kimax89/HA-Smart-Budget/pull/1). Den ugentlige scanning er konfigureret til mandag kl. 05:17 UTC på main; en planlagt kørsel er endnu ikke dokumenteret. Rapporternes artifacts opbevares i 30 dage; kildecommit, dato og ovenstående run-links gør det tydeligt, hvilken bygning dokumentationen vedrører. Efterfølgende dokumentationsrettelser ændrer ikke det testede runtime-indhold.

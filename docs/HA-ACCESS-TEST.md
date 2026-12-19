@@ -1,6 +1,6 @@
 # HA-adgangstest (S01)
 
-**Status: Til kontrol – afventer HA-testinstallation.** Brugeren har oplyst, at der ikke findes en testinstallation. Ingen af nedenstående manuelle HA-tests er udført eller bestået. Unit- og containerprøver med en simuleret proxy erstatter ikke dette.
+**Status: Fravalgt for frigivelse 0.2.16 efter brugerens beslutning den 19. december 2026.** Der findes ingen testinstallation. Ingen af nedenstående manuelle HA-tests er udført eller bestået. Unit- og containerprøver med en simuleret proxy erstatter ikke dette. Matrixen bevares som grundlag for eventuel senere HA-afprøvning; den blokerer ikke denne frigivelse.
 
 ## Forberedelse
 

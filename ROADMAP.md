@@ -7,7 +7,7 @@ Dette er projektets fremtidige arbejdsplan. Sikkerhed og beskyttelse af gemte da
 - Arbejd som udgangspunkt i nedenstående rækkefølge. Nye bekræftede sikkerhedsproblemer eller risiko for datatab går foran den øvrige plan.
 - **Afventer accept** betyder, at opgaven er prioriteret som forslag, men ikke godkendt til implementering. Oprettelsen af dette roadmap godkender ikke automatisk de enkelte ændringer.
 - Godkend en afgrænset arbejdspakke med dens ID'er før implementering. Status ændres derefter til **Godkendt**, **I gang**, **Til kontrol** og til sidst **Afsluttet**.
-- En opgave er først afsluttet, når dens acceptkriterier er opfyldt og dokumenteret. Kode, der er færdig, men mangler HA-afprøvning, står som **Til kontrol**.
+- En opgave er først afsluttet, når dens acceptkriterier er opfyldt og dokumenteret. Kode, der mangler en påkrævet kontrol, står som **Til kontrol**. Eksplicit fravalg af et frigivelseskrav dokumenteres særskilt og må aldrig fremstilles som en bestået test.
 - Gem commit/PR, relevante testresultater og eventuelle begrænsninger ved opgaven. Opdatér planen efter hver levering.
 - Faser er milepæle, ikke lovede versionsnumre eller datoer. Fastlæg omfang og eventuelle estimater, når en arbejdspakke godkendes.
 - Bevar alle gemte budget- og regnskabsdata. Brug kun fiktive data til automatiske tests. Ingen nulstilling af produktionsdata, skjult historikomskrivning eller ændring af slug, `/data` og volumenidentitet.
@@ -30,7 +30,7 @@ Implementering: [0.2.15](https://github.com/Kimax89/HA-Smart-Budget/commit/755c9
 
 **Mål:** Verificér adgangsgrænserne og gør sikkerhedsproblemer synlige, før yderligere funktioner bygges.
 
-S01–S03 er **godkendt** af brugeren. S01 står **Til kontrol – afventer HA-testinstallation**; brugeren har oplyst, at der ikke findes en testinstallation. Testmatrixen er klargjort i [HA-adgangstest](docs/HA-ACCESS-TEST.md). S02 er **Afsluttet på arbejdsgrenen**. S03 er **Til kontrol**: alle fire scanninger består efter S08, mens ugentlig kørsel afventer workflow på main. Se [oprindelig CI-evidens](docs/S01-S03-RESULTS.md) og [S08-resultater](docs/S08-RESULTS.md). Øvrige opgaver i denne milepæl bortset fra den særskilt godkendte S08 har status **Afventer accept**.
+**Frigivelse 0.2.16 – 19. december 2026, [PR #1](https://github.com/Kimax89/HA-Smart-Budget/pull/1):** S02, S03 og S08 er **Afsluttet**. S01 er **Fravalgt for denne frigivelse – ikke udført**, efter brugerens udtrykkelige beslutning om at frigive til main uden HA-adgangstest. Der findes ingen testinstallation; [testmatrixen](docs/HA-ACCESS-TEST.md) bevares til eventuel senere afprøvning. Alle fire scanninger og native runtime-kontroller består, ligesom 58 tests og opgradering fra 0.2.12/0.2.15. Den ugentlige scanning er konfigureret på main; første planlagte kørsel er endnu ikke dokumenteret. Se [oprindelig CI-evidens](docs/S01-S03-RESULTS.md) og [S08-resultater](docs/S08-RESULTS.md). S04–S07 har fortsat status **Afventer accept**.
 
 | Rækkefølge / ID | Arbejde                                                                                                                                                           | Færdig når                                                                                                                                                                                                                                                                      |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -42,11 +42,13 @@ S01–S03 er **godkendt** af brugeren. S01 står **Til kontrol – afventer HA-t
 | 6 / S06         | CSP-beskyttelse mod indlejring på fremmede sider                                                                                                                  | Uønsket indlejring afvises; HA-ingress og Companion-app er testet. Afhænger af S01 og må ikke blokere den nødvendige HA-indlejring                                                                                                                                              |
 | 7 / S07         | Begræns standalone-containerens rettigheder og ressourcer                                                                                                         | Afprøvede indstillinger for capabilities, nye privilegier, rootfs og ressourcer bevarer skrivning til `/data`, opgradering og drift. HA's ejerskabstilpasning bevares                                                                                                           |
 
-**S08 – Til kontrol: rettet og verificeret på arbejdsgrenen, ikke frigivet.** Runtime er opdateret til Node 24.24.0/Alpine 3.25 med leverandørrettet BusyBox og uden ubrugte npm/Yarn-værktøjer. Alle fire scanninger finder 0 matches; alle fire native runtime-kontroller, 58 tests og opgradering fra både 0.2.12 og 0.2.15 består. Dataformat, gemte rækker/snapshots og vedvarende volumen er bevaret. Se [resultat og proveniens](docs/S08-RESULTS.md). Ingen undtagelser er tilføjet. Endelig afslutning kræver frigivelse med grøn kontrol af de frigivne billeder; main og den installerede HA-app er ikke opdateret.
+**S08 – Afsluttet i 0.2.16.** Runtime er opdateret til Node 24.24.0/Alpine 3.25 med leverandørrettet BusyBox og uden ubrugte npm/Yarn-værktøjer. Alle fire scanninger finder 0 matches; alle fire native runtime-kontroller, 58 tests og opgradering fra både 0.2.12 og 0.2.15 består. Dataformat, gemte rækker/snapshots og vedvarende volumen er bevaret. Se [resultat og proveniens](docs/S08-RESULTS.md). Ingen scannerundtagelser er tilføjet. Frigivelse til main opdaterer ikke automatisk den installerede HA-app.
 
 S02 og S06 er yderligere sikring. Den tidligere kontrol dokumenterede ikke et fuldt DNS-rebinding-angreb eller en aktuel sessionsomgåelse. S03 påviste konkrete containerfund; S08 dokumenterer deres afhjælpning og den daterede genkontrol. Scannerfund er ikke i sig selv dokumentation for udnyttelighed i appen.
 
 **Godkendelseskriterium for milepælen:** Adgangstests består, ingen bekræftet alvorlig adgangsfejl står uløst, og scanning/opdateringsprocedure er etableret. Manglende HA-adgang må ikke beskrives som en bestået test.
+
+**Afvigelse for 0.2.16:** Brugeren har fravalgt S01 som frigivelseskrav. Dette afslutter ikke hele sikkerhedsmilepælen og ændrer ikke behovet for en faktisk HA-test, hvis senere opgaver som S06 eller D01 kræver den.
 
 ## Milepæl 2 – databevaring og gendannelse
 
@@ -117,9 +119,9 @@ Disse er en prioriteret kandidat-backlog, ikke godkendte leverancer. Alle har st
 
 ## Næste foreslåede arbejdspakke
 
-1. **S01–S03:** afprøv adgang på HA, begræns standalone-værter og etabler container-scanning.
-2. **S04–S05:** fastlås og vedligehold byggegrundlaget, og dokumentér sikkerhedsrapportering.
-3. **D01–D03:** verificér backup/gendannelse og udvid databevaringstestene, før almindelige funktioner prioriteres.
+1. **S04–S05:** fastlås og vedligehold byggegrundlaget, og dokumentér sikkerhedsrapportering. Afventer brugerens accept.
+2. **D01–D03:** verificér backup/gendannelse og udvid databevaringstestene, før almindelige funktioner prioriteres. D01 kræver en separat HA-testinstallation; fravalget af S01 i 0.2.16 erstatter ikke en gendannelsestest.
+3. **S06–S07:** afslut den resterende sikring efter godkendelse og med de nødvendige HA-tests for S06.
 
 S06–S07 afslutter den første sikkerhedsmilepæl før produktudvidelser. Testarbejde i milepæl 2 kan køre samtidig, hvis det ikke forsinker et bekræftet sikkerhedsproblem. D06 er en ny brugerfunktion og kan leveres senere, selv om den er placeret under databeskyttelse.
 

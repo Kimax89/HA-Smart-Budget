@@ -1,11 +1,11 @@
-## 0.2.16 — ikke frigivet
+## 0.2.16 — 2026-12-19
 
 - S08: opdaterer runtime til Node 24.24.0/Alpine 3.25 og installerer distributionens aktuelle rettelser.
 - Bygger rettet BusyBox 1.38.0-r13 fra en fastlåst officiel Alpine-opskrift for begge arkitekturer; buildværktøjer og privat signeringsnøgle indgår ikke i runtime.
 - Fjerner ubrugte npm/Yarn-værktøjer fra runtime og tester opgradering fra både 0.2.12 og 0.2.15.
 - Begrænser Host i standalone til localhost og eksplicit konfigurerede værter; påvirker ikke HA Ingress.
 - Tilføjer container-scanning og SBOM for begge varianter/arkitekturer samt ugentlig kontrol og tidsbegrænsede undtagelser.
-- Klargør S01-testmatrix; faktisk HA-afprøvning afventer en testinstallation.
+- S01-testmatrix bevares til senere brug; faktisk HA-adgangstest er ikke udført og er efter brugerens beslutning fravalgt som krav for denne frigivelse.
 - Bevarer databaseformat, data-/volumenplacering og historiske snapshots.
 
 ## 0.2.15
