@@ -19,6 +19,6 @@ if [ "$(id -u)" = 0 ]; then
             chmod 600 "$file"
         fi
     done
-    exec setpriv --reuid=node --regid=node --init-groups -- "$@"
+    exec su-exec node:node "$@"
 fi
 exec "$@"
