@@ -1,4 +1,4 @@
-## 0.2.16
+## 0.2.16 — ikke frigivet
 
 - Begrænser Host i standalone til localhost og eksplicit konfigurerede værter; påvirker ikke HA Ingress.
 - Tilføjer container-scanning og SBOM for begge varianter/arkitekturer samt ugentlig kontrol og tidsbegrænsede undtagelser.
