@@ -1,10 +1,10 @@
 # Standalone build: exposed only on localhost by compose.yaml.
-FROM node:24.24.0-bookworm-slim
+FROM node:24.24.0-trixie-slim
 # Apply distribution security fixes and remove unused runtime package managers.
 # The application runs with Node's standard library and installs no npm packages.
 RUN apt-get update \
     && apt-get upgrade -y \
-    && apt-get install -y --no-install-recommends gosu \
+    && apt-get install -y --no-install-recommends util-linux \
     && rm -rf /var/lib/apt/lists/* /usr/local/lib/node_modules /opt/yarn-* \
     && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/yarn /usr/local/bin/yarnpkg /usr/local/bin/corepack
 WORKDIR /app
