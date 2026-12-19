@@ -54,6 +54,8 @@ De lokale fiktive testfiler og JSON-evidens findes i `outputs/backup-integrity/r
 
 ## Gentagelse og CI
 
+En lokal Chrome-test er også gennemført med en separat fiktiv database: menuen blev åbnet, backup downloadet, samme fil valgt i filvælgeren og gendannelse bekræftet. Siden viste **8 måneder er gendannet** og et downloadlink til sikkerhedskopien. Sammenligning af alle rå rækker før/efter gav identisk SHA-256 `fc85b44478500be7fe8b2bcb9cf9446e2bb15b1ea01b168c58b2d375f7abf1f6` og SQLite-integritet `ok`. Lokal evidens: `outputs/backup-ui/run-wRhmKF/browser-integrity.json`.
+
 Kør fra projektroden med Node 24:
 
 ```sh
@@ -62,3 +64,5 @@ node scripts/check-backup-integrity.mjs
 ```
 
 CI kører begge kontroller og gemmer `integrity-results.json` som artifact **backup-integrity** i 30 dage. Container-CI kontrollerer runtime på amd64/ARM64 og opgradering fra 0.2.12 og 0.2.15 efter genstart og containerudskiftning; aktuel status fremgår af pull requestens checks. Disse tests erstatter ikke en afprøvning af Home Assistants egen cold backup/gendannelse.
+
+Containerens smoke-test downloader og gendanner desuden en backup gennem HTTP og sammenligner både geneksport og den automatiske sikkerhedskopi med de oprindelige rå rækker. Dette afprøver `/data/backups` og filflush med appens servicebruger på begge containervarianter og arkitekturer.
