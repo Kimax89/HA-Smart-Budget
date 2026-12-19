@@ -56,7 +56,7 @@ S02 og S06 er yderligere sikring. Den tidligere kontrol dokumenterede ikke et fu
 
 **Mål:** Gør bevaring og gendannelse af eksisterende data dokumenterbar også ved fejl. Dette prioriteres før almindelige produktfunktioner.
 
-Alle opgaver nedenfor har status **Afventer accept**.
+D06 er **Godkendt og Til kontrol på arbejdsgrenen** efter brugerens ønske om en Backup-menu med én fil til download og gendannelse. Alle øvrige opgaver nedenfor har status **Afventer accept**.
 
 | ID  | Arbejde                                                                                | Færdig når / afhængighed                                                                                                                                                                                                                                                                       |
 | --- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -65,9 +65,11 @@ Alle opgaver nedenfor har status **Afventer accept**.
 | D03 | Fejltests: fuld disk, skrivebeskyttelse, DB-lås, afbrudt skrivning og eksisterende WAL | Allerede gemte data bevares; mislykket lagring vises aldrig som Gemt; genstart nulstiller intet                                                                                                                                                                                                |
 | D04 | Integritetsdiagnostik og forståelige fejl ved beskadigede data                         | SQLite, budgetdokumenter og snapshots kan undersøges kontrolleret. Aftal manuel eller periodisk kontrol; tunge integritetstjek må ikke køre ved hvert HTTP-sundhedstjek. Ingen automatisk destruktiv reparation; originalen bevares                                                            |
 | D05 | Fast procedure for fremtidige migreringer og nye snapshotversioner                     | Versionskontrol, transaktion, konsistent backup og kompatibilitetstests er beskrevet og dækket før en faktisk formatændring. Nye snapshots får eksplicit beregnings-/formatversion, når dette indføres. Eksisterende snapshots omskrives ikke; deres fraværende metadata håndteres kompatibelt |
-| D06 | Selvstændig backup/eksport og gendannelse                                              | Format og brugerflow er særskilt godkendt; alle datatyper kan gendannes i en tom testinstallation. Import til en eksisterende installation må ikke overskrive data uden et eksplicit godkendt forløb. Afhænger af D01, D03 og D05                                                              |
+| D06 | Selvstændig backup/eksport og gendannelse                                              | Én fil med alle budget- og regnskabsdata; gendannelse i tom/eksisterende installation kræver validering, bekræftelse, sikkerhedskopi og transaktion. Fuld sammenligning før backup og efter gendannelse dokumenteres. Godkendt af brugeren; implementeringsstatus nedenfor                     |
 
 **Godkendelseskriterium for milepælen:** En dokumenteret gendannelse består, opgraderingsmatrix og fejltests er grønne, og enhver ny dataskrivende funktion følger migrationsproceduren. Kopiering af kun en aktiv SQLite-hovedfil uden WAL er ikke en godkendt backupmetode.
+
+D06-status: Backup-menu, komplet JSON-eksport, valideret transaktionel gendannelse og automatisk sikkerhedskopi er implementeret til 0.2.17. Alle 67 lokale tests og den særskilte HTTP-integritetstest består. Personer, konti, poster, kategorier, betalinger, historik, rå JSON og låste snapshots er identiske før/efter. Se [vejledning](docs/BACKUP.md) og [integritetsrapport](docs/BACKUP-INTEGRITY.md). Container-/opgraderingskontroller følges i PR; funktionen er ikke frigivet. Dette gennemfører ikke D01's HA-cold-backup-test eller hele D03/D05.
 
 ## Milepæl 3 – stabil daglig brug og vedligeholdelse
 

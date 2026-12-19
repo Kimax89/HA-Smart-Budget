@@ -111,6 +111,8 @@ try {
       );
       assert.equal(response.status, 200);
       const actual = await response.json();
+      // HTTP revisions include a server-generation suffix to reject stale tabs after restore/restart.
+      actual.revision = actual.revision.split(".")[0];
       for (const [key, value] of Object.entries(original))
         assert.deepEqual(actual[key], value, `${original.month}: ${key}`);
     }

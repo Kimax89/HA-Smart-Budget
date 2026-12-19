@@ -1,11 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { webcrypto } from 'node:crypto';
 import { calculate, validateBudget } from '../src/budget.js';
 import { BudgetStore } from '../src/store.js';
 import { fixture } from './fixtures.js';
+import { BudgetBackups } from '../src/backup.js';
+import { seedBackupFixture, rawRows } from './backup-fixture.js';
 import * as itemFilterHelpers from '../public/item-filters.js';
 
 // Exercise the actual UI event handlers with a small DOM adapter and the real store.
@@ -13,6 +17,50 @@ import * as itemFilterHelpers from '../public/item-filters.js';
 const settle = async () => {
   for (let i = 0; i < 5; i++) await new Promise((resolve) => setImmediate(resolve));
 };
+test('Backup menu downloads a single complete file and restores only after confirmation', async () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'smart-budget-ui-backup-'));
+  const store = new BudgetStore(path.join(directory, 'budget.sqlite'));
+  try {
+    seedBackupFixture(store);
+    const backups = new BudgetBackups(store, path.join(directory, 'backups'));
+    const before = rawRows(store),
+      backup = backups.export();
+    const ui = harness(store, '2031-02-15T12:00:00Z');
+    ui.control.backups = backups;
+    await settle();
+    await ui.action('tab', 'backup');
+    assert.match(ui.node('#content').innerHTML, /Download komplet backup/);
+    assert.match(ui.node('#content').innerHTML, /Gendan alt data/);
+    await ui.node('#download-backup').emit('click');
+    assert.equal(ui.control.downloads, 1);
+    assert.deepEqual(rawRows(store), before);
+    store.save('2035-01', { people: [], accounts: [], items: [] }, store.get('2035-01').revision);
+    await ui.action('tab', 'backup');
+    const file = {
+      name: 'fiktiv-backup.json',
+      size: JSON.stringify(backup).length,
+      text: async () => JSON.stringify(backup),
+    };
+    ui.node('#backup-file').files = [file];
+    ui.node('#backup-file').emit('change');
+    ui.control.confirm = false;
+    await ui.node('#restore-backup').emit('click');
+    assert.equal(ui.control.restores, 0);
+    assert.equal(rawRows(store).length, 9);
+    ui.control.confirm = true;
+    await ui.node('#restore-backup').emit('click');
+    assert.equal(ui.control.restores, 1);
+    assert.deepEqual(rawRows(store), before);
+    assert.match(ui.node('#content').innerHTML, /8 måneder er gendannet/);
+    assert.match(ui.node('#content').innerHTML, /backup\/recovery/);
+    assert.equal(ui.control.puts, 0, 'Navigation and backup never autosave restored history');
+  } finally {
+    store.close();
+    assert.equal(path.dirname(directory), path.resolve(tmpdir()));
+    assert.match(path.basename(directory), /^smart-budget-ui-backup-/);
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
 function harness(store, now, canEdit = true) {
   const nodes = new Map();
   class Element {
@@ -53,7 +101,7 @@ function harness(store, now, canEdit = true) {
       if (!key) return [];
       const html =
         key === 'tab'
-          ? ['overview', 'people', 'accounts', 'items', 'categories', 'ledger']
+          ? ['overview', 'people', 'accounts', 'items', 'categories', 'ledger', 'backup']
               .map((t) => `<button data-tab="${t}">`)
               .join('')
           : node('#content').innerHTML;
@@ -68,6 +116,11 @@ function harness(store, now, canEdit = true) {
       );
     },
   };
+  document.createElement = () => ({
+    click() {
+      control.downloads++;
+    },
+  });
   for (const name of [
     'name',
     'income',
@@ -92,10 +145,34 @@ function harness(store, now, canEdit = true) {
     getItem: (key) => preferences.get(key) ?? null,
     setItem: (key, value) => preferences.set(key, value),
   };
-  const control = { fail: false, gate: null, puts: 0, month: null };
+  const control = {
+    fail: false,
+    gate: null,
+    puts: 0,
+    month: null,
+    downloads: 0,
+    backups: null,
+    confirm: true,
+    restores: 0,
+  };
   const fetch = async (url, options) => {
     const match = /months\/(\d{4}-\d{2})(?:\/(close|reopen))?/.exec(url);
     try {
+      if (url.includes('/api/backup')) {
+        if (!canEdit) throw new Error('Kun Overblikket');
+        let result;
+        if (url.endsWith('/status')) result = control.backups.info();
+        else if (url.endsWith('/restore')) {
+          control.restores++;
+          const data = JSON.parse(options.body);
+          result = control.backups.restore(data.backup, data.revision);
+        } else result = control.backups.export();
+        return {
+          ok: true,
+          json: async () => structuredClone(result),
+          blob: async () => JSON.stringify(result),
+        };
+      }
       if (match) {
         control.month ??= match[1];
         const data = options.body ? JSON.parse(options.body) : null;
@@ -142,7 +219,8 @@ function harness(store, now, canEdit = true) {
     structuredClone,
     crypto: webcrypto,
     console,
-    confirm: () => true,
+    confirm: () => control.confirm,
+    URL: { createObjectURL: () => 'blob:test', revokeObjectURL() {} },
     setTimeout: () => 0,
     clearTimeout() {},
   });

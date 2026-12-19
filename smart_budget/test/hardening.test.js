@@ -42,7 +42,8 @@ test('maximum valid Unicode budget saves and health detects an unavailable datab
       id: 'i' + i,
       name: '界'.repeat(120),
     }));
-    const body = JSON.stringify({ state, revision: store.get('2030-01').revision });
+    const revision = (await (await fetch(base + '/api/months/2030-01')).json()).revision;
+    const body = JSON.stringify({ state, revision });
     assert.ok(Buffer.byteLength(body) > 1000000);
     const response = await fetch(base + '/api/months/2030-01', {
       method: 'PUT',

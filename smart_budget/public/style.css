@@ -1094,6 +1094,20 @@ main {
 #item-filter-dialog {
   width: min(440px, calc(100vw - 28px));
 }
+.backup-content {
+  padding: 0 24px 24px;
+  max-width: 800px;
+}
+.backup-content hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 28px 0;
+}
+.backup-content input[type='file'] {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
 .filter-columns {
   border: 1px solid var(--line);
   border-radius: 9px;
