@@ -10,5 +10,6 @@ services:
       - budget-data:/data
     environment:
       TZ: Europe/Copenhagen
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
 volumes:
   budget-data:

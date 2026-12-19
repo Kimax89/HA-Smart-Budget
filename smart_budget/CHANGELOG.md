@@ -1,3 +1,10 @@
+## 0.2.16
+
+- Begrænser Host i standalone til localhost og eksplicit konfigurerede værter; påvirker ikke HA Ingress.
+- Tilføjer container-scanning og SBOM for begge varianter/arkitekturer samt ugentlig kontrol og tidsbegrænsede undtagelser.
+- Klargør S01-testmatrix; faktisk HA-afprøvning afventer en testinstallation.
+- Bevarer databaseformat, data-/volumenplacering og historiske snapshots.
+
 ## 0.2.15
 
 - Verificerer Supervisor 2026.10.4+ før administratorroller bruges.
