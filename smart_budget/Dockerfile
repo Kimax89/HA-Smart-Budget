@@ -1,13 +1,15 @@
 # Vendor security rebuild: identical Alpine recipe for both supported architectures.
 FROM alpine:3.25 AS busybox-security
+ENV JOBS=2 SUDO_APK=apk
 RUN apk add --no-cache alpine-sdk git perl zip linux-headers openssl-dev utmps-dev utmps-static
 WORKDIR /aports
 RUN git init \
     && git remote add origin https://github.com/alpinelinux/aports.git \
     && git fetch --depth 1 origin 69dc1c05312f1ceb9859b3fbd2775adeb0a8f112 \
-    && git checkout FETCH_HEAD -- main/busybox
+    && git checkout --detach FETCH_HEAD
 WORKDIR /aports/main/busybox
-RUN abuild-keygen -a -i -n \
+RUN abuild-keygen -a -n \
+    && cp /root/.abuild/*.pub /etc/apk/keys/ \
     && abuild -F -r \
     && mkdir /out \
     && cp /root/packages/main/*/busybox-1.38.0-r13.apk /root/packages/main/*/busybox-binsh-1.38.0-r13.apk /root/packages/main/*/ssl_client-1.38.0-r13.apk /root/.abuild/*.pub /out/
