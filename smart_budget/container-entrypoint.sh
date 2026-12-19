@@ -19,6 +19,6 @@ if [ "$(id -u)" = 0 ]; then
             chmod 600 "$file"
         fi
     done
-    exec su-exec node:node "$@"
+    exec gosu node:node "$@"
 fi
 exec "$@"
