@@ -1,5 +1,7 @@
 # S01–S03: resultat og resterende arbejde
 
+Denne rapport dokumenterer den oprindelige S01–S03-kontrol før afhjælpning. Senere runtime-rettelser og deres resultater følges i [S08-resultater](S08-RESULTS.md); fundtallene nedenfor er historisk evidens.
+
 ## Status
 
 - **S01: Til kontrol.** Testmatrix er klar i HA-ACCESS-TEST.md. Brugeren har oplyst, at der ikke findes en HA-testinstallation. Ingen faktisk HA-test er registreret som bestået.
