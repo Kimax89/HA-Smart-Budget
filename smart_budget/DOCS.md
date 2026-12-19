@@ -103,6 +103,8 @@ Hvis budgettet har underskud, vises en advarsel. Automatisk fordeling kan vise e
 
 ## Docker uden Home Assistant
 
+Standalone accepterer kun HTTP-værtsnavnene `localhost`, `127.0.0.1` og `[::1]` som standard. Ukendte Host-værdier afvises også ved læsning og sundhedstjek. Ved en autentificeret reverse proxy kan ekstra navne/IP-adresser tilføjes i `ALLOWED_HOSTS`, eksempelvis `budget.example,192.168.1.20`. Brug kommaadskilte, præcise navne uden protokol, port, sti eller jokertegn; IPv6 angives i kantede parenteser. Porte i selve HTTP-Host accepteres for godkendte værter. Forwarded-headers udvider ikke adgangen. Behold localhost-portbindingen og proxyens login; indstillingen indfører ikke login. Host-begrænsningen anvendes ikke på Home Assistant Ingress, hvor den faktiske proxyadresse og HA-politikken fortsat afgør adgang.
+
 Fra repositoryets rod:
 
 ```sh

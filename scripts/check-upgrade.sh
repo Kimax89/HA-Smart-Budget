@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-baseline=$(tr -d '\r\n' < scripts/upgrade-baseline.txt)
+baseline=${UPGRADE_BASELINE:-$(tr -d '\r\n' < scripts/upgrade-baseline.txt)}
 legacy_directory=$(mktemp -d)
 container=budget-upgrade
 volume=budget-upgrade

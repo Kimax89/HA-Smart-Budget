@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { BudgetStore } from './store.js';
 import { BudgetError, accountIcons } from './budget.js';
+import { allowedHosts, checkHost } from './host-access.js';
 import {
   checkIngressAccess,
   checkOverviewRequest,
@@ -41,8 +42,12 @@ async function body(req) {
     throw new BudgetError('Ugyldig JSON.');
   }
 }
-export function createServer(store, { ingressOnly = false, ingressAccess = 'all' } = {}) {
+export function createServer(
+  store,
+  { ingressOnly = false, ingressAccess = 'all', extraHosts = '' } = {},
+) {
   validateIngressAccess(ingressAccess);
+  const hosts = allowedHosts(extraHosts);
   return http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'same-origin');
@@ -57,6 +62,7 @@ export function createServer(store, { ingressOnly = false, ingressAccess = 'all'
     };
     try {
       const permissions = checkIngressAccess(req, ingressOnly, ingressAccess);
+      if (!ingressOnly) checkHost(req, hosts);
       const url = new URL(req.url, 'http://localhost');
       checkOverviewRequest(req, url.pathname, permissions);
       if (req.method === 'GET' && url.pathname === '/api/health') {
@@ -132,6 +138,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const server = createServer(store, {
     ingressOnly: process.env.INGRESS_ONLY === 'true',
     ingressAccess: process.env.INGRESS_ACCESS ?? 'all',
+    extraHosts: process.env.ALLOWED_HOSTS ?? '',
   });
   server.listen(Number(process.env.PORT ?? 8099), process.env.HOST ?? '127.0.0.1', () =>
     console.log('HA Smart Budget ready'),

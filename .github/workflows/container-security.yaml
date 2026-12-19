@@ -1,0 +1,68 @@
+name: Container security and SBOM
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        dockerfile: [Dockerfile, Dockerfile.standalone]
+        arch: [amd64, arm64]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - uses: docker/setup-buildx-action@v4
+      - name: Build isolated image, without budget volumes
+        uses: docker/build-push-action@v7
+        with:
+          context: ./smart_budget
+          file: ./smart_budget/${{ matrix.dockerfile }}
+          platforms: linux/${{ matrix.arch }}
+          tags: budget-security:scan
+          load: true
+          push: false
+      - name: Install Syft
+        id: syft
+        uses: anchore/sbom-action/download-syft@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          syft-version: v1.58.0
+      - name: Install Grype
+        id: grype
+        uses: anchore/scan-action/download-grype@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        with:
+          grype-version: v0.124.0
+      - name: Generate inventory and scan using current vulnerability database
+        env:
+          SYFT: ${{ steps.syft.outputs.cmd }}
+          GRYPE: ${{ steps.grype.outputs.cmd }}
+        run: |
+          mkdir -p security-results
+          docker image inspect budget-security:scan > security-results/image.json
+          "$SYFT" version > security-results/syft-version.txt
+          "$GRYPE" version > security-results/grype-version.txt
+          "$SYFT" docker:budget-security:scan -o syft-json=security-results/sbom.syft.json -o cyclonedx-json=security-results/sbom.cdx.json
+          "$GRYPE" sbom:security-results/sbom.syft.json -o json > security-results/vulnerabilities.json
+          "$GRYPE" db status > security-results/database.txt
+      - name: Enforce policy without hiding unfixed findings
+        run: node scripts/check-container-findings.mjs security-results/vulnerabilities.json .github/container-scan-exceptions.json '${{ matrix.dockerfile }}' '${{ matrix.arch }}' security-results/policy.json
+      - name: Retain evidence even when policy fails
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: security-${{ matrix.dockerfile }}-${{ matrix.arch }}
+          path: security-results/
+          if-no-files-found: warn
+          retention-days: 30
