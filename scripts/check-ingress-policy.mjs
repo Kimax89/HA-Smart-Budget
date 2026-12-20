@@ -31,6 +31,8 @@ for (const headers of [
     "/app.js",
     "/api/health",
     "/api/ledger?year=2030",
+    "/api/history",
+    "/api/history?months=2030-01",
     "/api/backup",
     "/api/backup/status",
     "/api/backup/recovery/unknown.json",
@@ -40,6 +42,7 @@ for (const headers of [
       overviewMode &&
       headers["X-Remote-User-Id"] &&
       !route.startsWith("/api/ledger") &&
+      !route.startsWith("/api/history") &&
       !route.startsWith("/api/backup");
     const response = await fetch(base + route, { headers });
     assert.equal(response.status, allowed ? 200 : 403, route);

@@ -1,0 +1,6 @@
+{
+  "source": "https://github.com/chartjs/Chart.js/releases/tag/v4.6.3",
+  "npmPackage": "chart.js@4.6.3",
+  "bundledColor": "0.6.6",
+  "sha256": "aa7281a46b2bee72d57d87f710ff7d4e085b6c44681b0eb79556dd2513c96ea8"
+}

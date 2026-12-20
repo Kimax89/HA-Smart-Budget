@@ -1,3 +1,10 @@
+## 0.2.19 — ikke frigivet
+
+- Tilføjer Historik med lokalt leveret Chart.js 4.6.3, valg af måneder/hele år og udgiftsposter via checkbokse.
+- Graf og tabel kan vise postens fulde beløb eller månedens beregnede budgetbeløb.
+- Bruger de gemte værdier fra afsluttede måneder og viser manglende poster/måneder som huller frem for 0 kr.
+- Bevarer 0.2.18-designet, mørkt tema og reduceret bevægelse. Historikvisningen ændrer ingen gemte budget- eller regnskabsdata og kræver ingen migration.
+
 ## 0.2.18 — 2026-12-20
 
 - Opdaterer det eksisterende grønne design med mere ensartede afstande, diskrete skygger og markering af tabelrækker.

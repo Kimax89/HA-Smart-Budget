@@ -5,6 +5,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { BudgetStore } from './store.js';
 import { BudgetBackups, MAX_BACKUP_BYTES } from './backup.js';
+import { historyMonths, readHistory } from './history.js';
 import { BudgetError, accountIcons } from './budget.js';
 import { allowedHosts, checkHost } from './host-access.js';
 import {
@@ -20,6 +21,13 @@ const staticFiles = new Map([
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/item-filters.js', ['item-filters.js', 'text/javascript; charset=utf-8']],
   ['/theme.js', ['theme.js', 'text/javascript; charset=utf-8']],
+  ['/history-view.js', ['history-view.js', 'text/javascript; charset=utf-8']],
+  ['/history-data.js', ['history-data.js', 'text/javascript; charset=utf-8']],
+  [
+    '/vendor/chartjs/chart.umd.min.js',
+    ['vendor/chartjs/chart.umd.min.js', 'text/javascript; charset=utf-8'],
+  ],
+  ['/vendor/chartjs/LICENSE.md', ['vendor/chartjs/LICENSE.md', 'text/plain; charset=utf-8']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
 ]);
 for (const module of ['budget', 'model', 'validation', 'payments']) {
@@ -142,6 +150,18 @@ export function createServer(
       }
       if (req.method === 'GET' && url.pathname === '/api/ledger')
         return json(200, store.ledger(url.searchParams.get('year') ?? ''));
+      if (req.method === 'GET' && url.pathname === '/api/history')
+        return json(
+          200,
+          url.searchParams.has('months')
+            ? readHistory(
+                store.db,
+                url.searchParams.get('months') === ''
+                  ? []
+                  : url.searchParams.get('months').split(','),
+              )
+            : historyMonths(store.db),
+        );
       const match = /^\/api\/months\/(\d{4}-\d{2})(?:\/(close|reopen))?$/.exec(url.pathname);
       if (match && req.method === 'GET' && !match[2]) {
         const row = store.get(match[1]);

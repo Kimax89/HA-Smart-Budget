@@ -111,15 +111,18 @@ Alle opgaver nedenfor har status **Afventer accept**.
 
 ## Milepæl 5 – nye produktfunktioner
 
-Disse er en prioriteret kandidat-backlog, ikke godkendte leverancer. Alle har status **Afventer accept**. De relevante sikkerheds- og databevaringskrav fra milepæl 1–3 skal være opfyldt før frigivelse.
+F01–F05 er en prioriteret kandidat-backlog med status **Afventer accept**. F06 er særskilt godkendt af brugeren og står **Til kontrol på arbejdsgrenen**. De relevante sikkerheds- og databevaringskrav fra milepæl 1–3 skal være opfyldt før frigivelse.
 
-| Prioritet / ID | Forslag                                                   | Beslutning og acceptkriterium                                                                                                                                                 |
-| -------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 / F01        | Ændringshistorik med aktør og tidspunkt                   | Aftal indhold, adgang, opbevaring og mulighed for gendannelse. HA-brugere og budgetpersoner holdes adskilt; historiske snapshots bevares. Afhænger af D05                     |
-| 2 / F02        | Sammenligning/fletning og nem kladdeeksport ved konflikt  | Udvid B02; vis begge versioner, undgå stille overskrivning og test samtidige ændringer. Automatisk lokal lagring kræver særskilt privatlivsvalg                               |
-| 3 / F03        | Flyt flere poster samlet mellem konti/personer/kategorier | Vis konsekvenser, valider relationer og gem samlet eller slet ikke; tidligere måneder forbliver uændrede                                                                      |
-| 4 / F04        | Budget kontra faktiske betalinger                         | Aftal datamodel og betydningen af faktiske beløb. En Betalt-markering er i dag ikke et bankbilag eller et faktisk beløb; eksisterende regnskabssemantik må ikke ændres skjult |
-| 5 / F05        | Overførselsforslag ved flere fælleskonti                  | Aftal fordelingsregel; konkrete konto-til-konto-forslag skal summere til de eksisterende nettobidrag. Programmet udfører ingen bankoverførsler                                |
+| Prioritet / ID | Forslag                                                   | Beslutning og acceptkriterium                                                                                                                                                                                                           |
+| -------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 / F01        | Ændringshistorik med aktør og tidspunkt                   | Aftal indhold, adgang, opbevaring og mulighed for gendannelse. HA-brugere og budgetpersoner holdes adskilt; historiske snapshots bevares. Afhænger af D05                                                                               |
+| 2 / F02        | Sammenligning/fletning og nem kladdeeksport ved konflikt  | Udvid B02; vis begge versioner, undgå stille overskrivning og test samtidige ændringer. Automatisk lokal lagring kræver særskilt privatlivsvalg                                                                                         |
+| 3 / F03        | Flyt flere poster samlet mellem konti/personer/kategorier | Vis konsekvenser, valider relationer og gem samlet eller slet ikke; tidligere måneder forbliver uændrede                                                                                                                                |
+| 4 / F04        | Budget kontra faktiske betalinger                         | Aftal datamodel og betydningen af faktiske beløb. En Betalt-markering er i dag ikke et bankbilag eller et faktisk beløb; eksisterende regnskabssemantik må ikke ændres skjult                                                           |
+| 5 / F05        | Overførselsforslag ved flere fælleskonti                  | Aftal fordelingsregel; konkrete konto-til-konto-forslag skal summere til de eksisterende nettobidrag. Programmet udfører ingen bankoverførsler                                                                                          |
+| Godkendt / F06 | Historik med Chart.js og udvikling i udgiftsposter        | Valg af enkelte måneder eller hele år, valg af poster med checkbokse og valg mellem fuldt postbeløb og månedens budgetbeløb. Historiske værdier, navneændringer, slettede poster og manglende måneder vises uden ændring af gemte data. |
+
+F06-status: implementeret til 0.2.19 med lokalt leveret Chart.js 4.6.3. Alle 82 lokale tests består, inklusive read-only API, låste værdier, perioder, begge beløbsvalg, checkbokse, sene svar og grafoprydning. Databaseskema, gemte rækker/snapshots, slug og /data er uændrede. Container-, opgraderings-, sikkerheds- og visuel browserkontrol følges i PR før frigivelse. Valgene er midlertidige visningsvalg og indgår ikke i budgetdata.
 
 ## Næste foreslåede arbejdspakke
 
