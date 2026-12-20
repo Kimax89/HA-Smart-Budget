@@ -1,5 +1,5 @@
 # Vendor security rebuild: identical Alpine recipe for both supported architectures.
-FROM alpine:3.25 AS busybox-security
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS busybox-security
 ENV JOBS=2 SUDO_APK=apk REPODEST=/packages
 RUN apk add --no-cache alpine-sdk git perl zip linux-headers openssl-dev utmps-dev utmps-static
 WORKDIR /aports
@@ -15,7 +15,7 @@ RUN abuild-keygen -a -n \
     && cp /packages/main/*/busybox-1.38.0-r13.apk /packages/main/*/busybox-binsh-1.38.0-r13.apk /packages/main/*/ssl_client-1.38.0-r13.apk /root/.config/abuild/*.pub /out/
 
 # Standalone build: exposed only on localhost by compose.yaml.
-FROM node:24.24.0-alpine3.25
+FROM node:24.24.0-alpine3.25@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
 # Apply distribution security fixes and remove unused runtime package managers.
 # The application runs with Node's standard library and installs no npm packages.
 COPY --from=busybox-security /out/ /tmp/busybox-security/

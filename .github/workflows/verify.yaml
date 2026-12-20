@@ -9,10 +9,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: "24"
+          node-version: "24.24.0"
           package-manager-cache: false
       - run: npm ci --ignore-scripts
         working-directory: smart_budget
@@ -20,7 +20,9 @@ jobs:
         working-directory: smart_budget
       - run: npm audit --omit=dev --audit-level=high
         working-directory: smart_budget
-      - uses: frenck/action-addon-linter@v2
+      - name: Require immutable build references
+        run: node scripts/check-build-inputs.mjs
+      - uses: frenck/action-app-linter@479f4f053b96ed00a83ce2c7d8f858e22475aa98 # v2
         with:
           path: ./smart_budget
       - run: npm test
@@ -45,16 +47,16 @@ jobs:
         dockerfile: [Dockerfile, Dockerfile.standalone]
         arch: [amd64, arm64]
     steps:
-      - uses: actions/checkout@v7
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/build-push-action@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: ./smart_budget
           file: ./smart_budget/${{ matrix.dockerfile }}
           platforms: linux/${{ matrix.arch }}
+          tags: budget-check
+          load: true
           push: false
-      - name: Build native image for runtime checks
-        run: docker build -f smart_budget/${{ matrix.dockerfile }} -t budget-check smart_budget
       - name: Check SQLite and budget calculations inside container
         run: docker run --rm budget-check node --input-type=module -e "import {BudgetStore} from './src/store.js'; const s=new BudgetStore(':memory:'); if(s.get('2030-01').state.people.length!==0) process.exit(1); s.close();"
       - name: Check HTTP, Ingress, unprivileged service and data upgrade
@@ -73,8 +75,9 @@ jobs:
           - 755c9e5b4aadd3a42f806bf8f827ecbc8067edf8 # 0.2.15
           - bc555c21f958a6e4674b48c47a43f24433aea7aa # 0.2.17
           - 6f21b6cfb8d594d8939a57adf9893adda459fcb9 # 0.2.18
+          - eaf1cc4fa5284b053f307492dee0cee08fde5dc7 # 0.2.19
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
       - name: Verify earlier-release data survives upgrade, restart and container replacement

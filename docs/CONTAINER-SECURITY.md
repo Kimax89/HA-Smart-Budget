@@ -19,6 +19,6 @@ En undtagelse kræver eksplicit godkendelse og tilføjes i `.github/container-sc
 
 Projektets vedligeholder følger op på fejlede kørsler før frigivelse og gennemgår rapporterne fra den ugentlige kørsel. En accepteret risiko skal genvurderes ved opdatering af komponenten og senest ved udløbet; dette håndhæves ikke som automatisk brugeraccept. GitHubs workflow-kontrol er ikke i sig selv en branch protection-regel: før frigivelse skal alle fire matrixjobs være grønne for den konkrete commit. Repositoryets adgangspolitik ændres ikke af denne arbejdspakke.
 
-Værktøjer og nye Actions er versionsfastlåst; løbende opdateringsautomatik for hele byggegrundlaget hører til S04. Workflowet scanner nye bygninger, ikke en allerede installeret HA-container. Dato, image-identitet og databaseoplysninger skal derfor læses sammen med resultatet.
+Actions og containergrundlag er fastlåst til SHA/digest på S04-arbejdsgrenen; se [byggegrundlaget](BUILD-INPUTS.md) for opdateringsforslag, manuel opfølgning og begrænsninger. Workflowet scanner nye bygninger, ikke en allerede installeret HA-container. Dato, image-identitet og databaseoplysninger skal derfor læses sammen med resultatet.
 
 Kilder: [Syft/SBOM Action](https://github.com/anchore/sbom-action), [Grype/Scan Action](https://github.com/anchore/scan-action). Runtime-npm-afhængigheder alene er ikke et dækkende mål for containerens komponenter.

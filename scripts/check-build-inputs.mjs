@@ -1,0 +1,68 @@
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+export function checkBuildInputs(files) {
+  for (const [file, text] of files) {
+    if (/\.ya?ml$/.test(file)) {
+      for (const match of text.matchAll(/^\s*-?\s*uses:\s*(\S+)/gm)) {
+        assert.match(
+          match[1],
+          /^[\w.-]+\/[\w./-]+@[a-f0-9]{40}$/,
+          `${file}: pin action to a full commit SHA`,
+        );
+      }
+      for (const match of text.matchAll(
+        /^\s*node-version:\s*["']?([^\s"']+)/gm,
+      ))
+        assert.match(
+          match[1],
+          /^\d+\.\d+\.\d+$/,
+          `${file}: pin the CI Node version`,
+        );
+    }
+  }
+  const bases = [];
+  for (const file of [
+    "smart_budget/Dockerfile",
+    "smart_budget/Dockerfile.standalone",
+  ]) {
+    assert.ok(files.has(file), `${file}: missing Dockerfile`);
+    const images = [...files.get(file).matchAll(/^FROM\s+(\S+)/gm)].map(
+      (match) => match[1],
+    );
+    assert.equal(images.length, 2, `${file}: review unexpected build stages`);
+    for (const image of images)
+      assert.match(
+        image,
+        /^(alpine|node):[^@\s]+@sha256:[a-f0-9]{64}$/,
+        `${file}: pin official multi-architecture base images by digest`,
+      );
+    bases.push(images);
+  }
+  assert.deepEqual(
+    bases[0],
+    bases[1],
+    "Keep HA and standalone base images aligned",
+  );
+}
+
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  const root = fileURLToPath(new URL("../", import.meta.url));
+  const names = readdirSync(path.join(root, ".github/workflows"))
+    .filter((name) => /\.ya?ml$/.test(name))
+    .map((name) => `.github/workflows/${name}`);
+  names.push("smart_budget/Dockerfile", "smart_budget/Dockerfile.standalone");
+  checkBuildInputs(
+    new Map(
+      names.map((name) => [name, readFileSync(path.join(root, name), "utf8")]),
+    ),
+  );
+  console.log(
+    "Build references are immutable; HA and standalone bases are aligned.",
+  );
+}

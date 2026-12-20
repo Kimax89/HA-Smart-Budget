@@ -44,7 +44,9 @@ Implementering: [0.2.15](https://github.com/Kimax89/HA-Smart-Budget/commit/755c9
 
 **S08 – Afsluttet i 0.2.16.** Runtime er opdateret til Node 24.24.0/Alpine 3.25 med leverandørrettet BusyBox og uden ubrugte npm/Yarn-værktøjer. Alle fire scanninger finder 0 matches; alle fire native runtime-kontroller, 58 tests og opgradering fra både 0.2.12 og 0.2.15 består. Dataformat, gemte rækker/snapshots og vedvarende volumen er bevaret. Se [resultat og proveniens](docs/S08-RESULTS.md). Ingen scannerundtagelser er tilføjet. Frigivelse til main opdaterer ikke automatisk den installerede HA-app.
 
-**S05 – Delvist gennemført efter brugerens ønske:** [SECURITY.md](SECURITY.md) angiver GitHub Issues som kanal for alle sikkerhedsunderretninger, med rapporteringsvejledning og krav om at udelade private data og hemmeligheder. Brugeren har udtrykkeligt valgt den offentlige Issues-kanal frem for den tidligere foreslåede private rapporteringsvej. Understøttelsespolitik og opdateringsprocedure afventer fortsat accept; denne dokumentationsændring afslutter ikke hele S05.
+**S04–S05 – Godkendt og til kontrol på arbejdsgrenen efter 0.2.19:** Brugeren har godkendt arbejdet med krav om bevarelse af alle gemte data. Direkte Actions-referencer er fastlåst til commit-SHA, begge Dockerfiles til verificerede multiarkitektur-digests og CI-Node til en konkret version. En CI-kontrol afviser flytbare referencer og uens containergrundlag. Dependabot-forslag er konfigureret uden automerge; første faktiske kørsel kan først verificeres efter sammenfletning til standardgrenen. [Byggegrundlaget](docs/BUILD-INPUTS.md) beskriver proveniens og den åbne del af S04: transitive APK-/værktøjsdownloads, runner og byggeoutput er endnu ikke fuldt reproducerbare. S04 må derfor ikke markeres helt afsluttet alene på baggrund af de direkte pins.
+
+S05's dokumentation er implementeret: [SECURITY.md](SECURITY.md) beskriver understøttede versioner og henviser til [sikker opdatering](docs/UPDATING.md), inklusive backup, bevarelse af volumenidentitet, kontrol af historiske data og fejl-/gendannelsesprocedure. GitHub Issues bevares som brugerens valgte rapporteringskanal, uden private data eller hemmeligheder. Dokumentationen og fastlåsningen afventer PR-kontrol og frigivelse; der ændres ingen budgetdata, snapshots, slug eller /data. De 85 lokale tests består. Container-, sikkerheds-, backup- og opgraderingskontroller dokumenteres i PR, inklusive den nye baseline 0.2.19.
 
 S02 og S06 er yderligere sikring. Den tidligere kontrol dokumenterede ikke et fuldt DNS-rebinding-angreb eller en aktuel sessionsomgåelse. S03 påviste konkrete containerfund; S08 dokumenterer deres afhjælpning og den daterede genkontrol. Scannerfund er ikke i sig selv dokumentation for udnyttelighed i appen.
 
@@ -126,7 +128,7 @@ F06-status: frigivet i 0.2.19 den 2026-12-20 via [PR #4](https://github.com/Kima
 
 ## Næste foreslåede arbejdspakke
 
-1. **S04–S05:** fastlås og vedligehold byggegrundlaget, og færdiggør understøttelsespolitik og opdateringsprocedure. Sikkerhedsrapportering er dokumenteret i SECURITY.md; det resterende arbejde afventer brugerens accept.
+1. **S04–S05:** godkendt og implementeret på arbejdsgrenen med ovenstående begrænsninger. Færdiggør PR-kontrol, verificér databevaring og dokumentér resultater. S04's fulde reproducerbarhed og første Dependabot-kørsel står fortsat åbne; S05's understøttelses- og opdateringspolitik er til kontrol.
 2. **D01–D03:** verificér backup/gendannelse og udvid databevaringstestene, før almindelige funktioner prioriteres. D01 kræver en separat HA-testinstallation; fravalget af S01 i 0.2.16 erstatter ikke en gendannelsestest.
 3. **S06–S07:** afslut den resterende sikring efter godkendelse og med de nødvendige HA-tests for S06.
 
