@@ -32,14 +32,32 @@ export function checkBuildInputs(files) {
     const images = [...files.get(file).matchAll(/^FROM\s+(\S+)/gm)].map(
       (match) => match[1],
     );
-    assert.equal(images.length, 2, `${file}: review unexpected build stages`);
+    assert.equal(
+      images.length,
+      1,
+      `${file}: only the locked runtime base is required`,
+    );
     for (const image of images)
       assert.match(
         image,
-        /^(alpine|node):[^@\s]+@sha256:[a-f0-9]{64}$/,
+        /^node:[^@\s]+@sha256:[a-f0-9]{64}$/,
         `${file}: pin official multi-architecture base images by digest`,
       );
     bases.push(images);
+    assert.match(
+      files.get(file),
+      /^# syntax=docker\/dockerfile:[^@\s]+@sha256:[a-f0-9]{64}$/m,
+      "Pin the Dockerfile frontend",
+    );
+    assert.match(files.get(file), /^ARG SOURCE_DATE_EPOCH=0$/m);
+    assert.match(
+      files.get(file),
+      /RUN --network=none --mount=type=bind,source=build\/apk/,
+    );
+    assert.doesNotMatch(
+      files.get(file),
+      /apk upgrade|abuild|git fetch|allow-untrusted/,
+    );
   }
   assert.deepEqual(
     bases[0],

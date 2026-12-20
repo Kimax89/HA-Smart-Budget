@@ -10,7 +10,7 @@ const files = () =>
     ],
     ...['smart_budget/Dockerfile', 'smart_budget/Dockerfile.standalone'].map((name) => [
       name,
-      `FROM alpine:3.25@sha256:${'b'.repeat(64)} AS build\nFROM node:24.24.0-alpine3.25@sha256:${'c'.repeat(64)}`,
+      `# syntax=docker/dockerfile:1@sha256:${'b'.repeat(64)}\nFROM node:24.24.0-alpine3.25@sha256:${'c'.repeat(64)}\nARG SOURCE_DATE_EPOCH=0\nRUN --network=none --mount=type=bind,source=build/apk,target=/locked-apks,readonly echo test`,
     ]),
   ]);
 
@@ -22,7 +22,7 @@ test('build policy rejects mutable action refs, Node ranges and Docker tags', ()
   for (const [file, before, after] of [
     ['.github/workflows/test.yaml', 'a'.repeat(40), 'v7'],
     ['.github/workflows/test.yaml', '24.24.0', '24'],
-    ['smart_budget/Dockerfile', `@sha256:${'b'.repeat(64)}`, ''],
+    ['smart_budget/Dockerfile', `@sha256:${'c'.repeat(64)}`, ''],
   ]) {
     const input = files();
     input.set(file, input.get(file).replace(before, after));
