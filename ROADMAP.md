@@ -56,7 +56,7 @@ S02 og S06 er yderligere sikring. Den tidligere kontrol dokumenterede ikke et fu
 
 **Mål:** Gør bevaring og gendannelse af eksisterende data dokumenterbar også ved fejl. Dette prioriteres før almindelige produktfunktioner.
 
-Alle opgaver nedenfor har status **Afventer accept**.
+D06 er **Afsluttet i 0.2.17**, frigivet til main den 20. december 2026 via [PR #2](https://github.com/Kimax89/HA-Smart-Budget/pull/2) efter brugerens godkendelse. Alle øvrige opgaver nedenfor har status **Afventer accept**.
 
 | ID  | Arbejde                                                                                | Færdig når / afhængighed                                                                                                                                                                                                                                                                       |
 | --- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -65,9 +65,11 @@ Alle opgaver nedenfor har status **Afventer accept**.
 | D03 | Fejltests: fuld disk, skrivebeskyttelse, DB-lås, afbrudt skrivning og eksisterende WAL | Allerede gemte data bevares; mislykket lagring vises aldrig som Gemt; genstart nulstiller intet                                                                                                                                                                                                |
 | D04 | Integritetsdiagnostik og forståelige fejl ved beskadigede data                         | SQLite, budgetdokumenter og snapshots kan undersøges kontrolleret. Aftal manuel eller periodisk kontrol; tunge integritetstjek må ikke køre ved hvert HTTP-sundhedstjek. Ingen automatisk destruktiv reparation; originalen bevares                                                            |
 | D05 | Fast procedure for fremtidige migreringer og nye snapshotversioner                     | Versionskontrol, transaktion, konsistent backup og kompatibilitetstests er beskrevet og dækket før en faktisk formatændring. Nye snapshots får eksplicit beregnings-/formatversion, når dette indføres. Eksisterende snapshots omskrives ikke; deres fraværende metadata håndteres kompatibelt |
-| D06 | Selvstændig backup/eksport og gendannelse                                              | Format og brugerflow er særskilt godkendt; alle datatyper kan gendannes i en tom testinstallation. Import til en eksisterende installation må ikke overskrive data uden et eksplicit godkendt forløb. Afhænger af D01, D03 og D05                                                              |
+| D06 | Selvstændig backup/eksport og gendannelse                                              | Én fil med alle budget- og regnskabsdata; gendannelse i tom/eksisterende installation kræver validering, bekræftelse, sikkerhedskopi og transaktion. Fuld sammenligning før backup og efter gendannelse dokumenteres. Godkendt af brugeren; implementeringsstatus nedenfor                     |
 
 **Godkendelseskriterium for milepælen:** En dokumenteret gendannelse består, opgraderingsmatrix og fejltests er grønne, og enhver ny dataskrivende funktion følger migrationsproceduren. Kopiering af kun en aktiv SQLite-hovedfil uden WAL er ikke en godkendt backupmetode.
+
+D06-status: Backup-menu, komplet JSON-eksport, valideret transaktionel gendannelse og automatisk sikkerhedskopi er frigivet i 0.2.17. Alle 67 tests, den særskilte HTTP-integritetstest og Chrome-testen består. Personer, konti, poster, kategorier, betalinger, historik, rå JSON og låste snapshots er identiske før/efter. Alle fire native containerkontroller inklusive backup/gendannelse som UID 1000 og opgradering fra både 0.2.12 og 0.2.15 består; alle fire scanninger finder 0 matches. Se [vejledning](docs/BACKUP.md), [integritetsrapport](docs/BACKUP-INTEGRITY.md), [funktion/databevaring](https://github.com/Kimax89/HA-Smart-Budget/actions/runs/50549851757) og [sikkerhedskontrol](https://github.com/Kimax89/HA-Smart-Budget/actions/runs/50549851735) for kodecommit `841eaac`. Databaseskema, gemte revisionsnumre/snapshots, slug og /data er uændrede; ingen datamigrering er nødvendig. Frigivelse til main opdaterer ikke automatisk en installeret HA-app. Dette gennemfører ikke D01's HA-cold-backup-test eller hele D03/D05.
 
 ## Milepæl 3 – stabil daglig brug og vedligeholdelse
 
@@ -125,7 +127,7 @@ Disse er en prioriteret kandidat-backlog, ikke godkendte leverancer. Alle har st
 2. **D01–D03:** verificér backup/gendannelse og udvid databevaringstestene, før almindelige funktioner prioriteres. D01 kræver en separat HA-testinstallation; fravalget af S01 i 0.2.16 erstatter ikke en gendannelsestest.
 3. **S06–S07:** afslut den resterende sikring efter godkendelse og med de nødvendige HA-tests for S06.
 
-S06–S07 afslutter den første sikkerhedsmilepæl før produktudvidelser. Testarbejde i milepæl 2 kan køre samtidig, hvis det ikke forsinker et bekræftet sikkerhedsproblem. D06 er en ny brugerfunktion og kan leveres senere, selv om den er placeret under databeskyttelse.
+S06–S07 afslutter den første sikkerhedsmilepæl før yderligere produktudvidelser. Testarbejde i milepæl 2 kan køre samtidig, hvis det ikke forsinker et bekræftet sikkerhedsproblem. D06 blev særskilt prioriteret og godkendt af brugeren og er frigivet i 0.2.17.
 
 ## Dækningskontrol mod kvalitetskontrollen
 

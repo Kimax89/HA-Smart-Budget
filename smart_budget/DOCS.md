@@ -129,9 +129,11 @@ Home Assistant og Docker bruger samme kode. Ved bygning til Home Assistant bruge
 
 ## Første version
 
-Programmet starter med et tomt budget. Testene bruger opdigtede personer og beløb. Ekstra funktioner som særskilt backup/gendannelse, eksport og ændringslog er ikke implementeret og afventer godkendelse. Version 0.2.14 skal afprøves på en rigtig Home Assistant-installation; en lokal Node-test erstatter ikke denne kontrol.
+Programmet starter med et tomt budget. Testene bruger opdigtede personer og beløb. Menuen Backup kan eksportere og gendanne alle gemte budget- og regnskabsdata i én fil. Ændringslog over brugerhandlinger er ikke implementeret og afventer godkendelse.
 
 ## Drift, backup og support
+
+Vælg **Backup** i menuen for at downloade en komplet JSON-fil eller gendanne fra en sådan fil. Gendannelse kræver bekræftelse og gemmer først en sikkerhedskopi af de aktuelle data. Se [backupvejledningen](../docs/BACKUP.md) og [integritetsrapporten](../docs/BACKUP-INTEGRITY.md). Brugere med adgang kun til Overblikket kan ikke hente eller gendanne backups.
 
 Home Assistant inkluderer appens /data i backups, når appen vælges til backup. Appen stoppes kort under backup (cold backup), så SQLite-filerne kan kopieres konsistent. Opdateringer bevarer /data; afinstallation og sletning af Docker-volumen kan fjerne data. Ved manuel kopi skal appen først stoppes, og hele datamappen skal kopieres. En gendannelse skal afprøves før man stoler på sin backup.
 

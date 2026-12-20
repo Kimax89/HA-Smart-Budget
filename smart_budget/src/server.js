@@ -2,7 +2,9 @@ import http from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { BudgetStore } from './store.js';
+import { BudgetBackups, MAX_BACKUP_BYTES } from './backup.js';
 import { BudgetError, accountIcons } from './budget.js';
 import { allowedHosts, checkHost } from './host-access.js';
 import {
@@ -26,14 +28,14 @@ for (const module of ['budget', 'model', 'validation', 'payments']) {
 staticFiles.set('/logo.svg', ['logo.svg', 'image/svg+xml']);
 for (const icon of accountIcons.filter((icon) => icon !== 'auto'))
   staticFiles.set(`/icons/${icon}.svg`, [`icons/${icon}.svg`, 'image/svg+xml']);
-async function body(req) {
+async function body(req, limit = 4_000_000) {
   if (!req.headers['content-type']?.startsWith('application/json'))
     throw new BudgetError('Brug JSON.', 415);
   let size = 0;
   const chunks = [];
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > 4_000_000) throw new BudgetError('Budgettet er for stort.', 413);
+    if (size > limit) throw new BudgetError('Filen eller budgettet er for stort.', 413);
     chunks.push(chunk);
   }
   try {
@@ -44,10 +46,29 @@ async function body(req) {
 }
 export function createServer(
   store,
-  { ingressOnly = false, ingressAccess = 'all', extraHosts = '' } = {},
+  {
+    ingressOnly = false,
+    ingressAccess = 'all',
+    extraHosts = '',
+    backupDirectory = store.filename === ':memory:'
+      ? null
+      : path.join(path.dirname(store.filename), 'backups'),
+  } = {},
 ) {
   validateIngressAccess(ingressAccess);
   const hosts = allowedHosts(extraHosts);
+  const backups = new BudgetBackups(store, backupDirectory);
+  let generation = randomUUID();
+  const token = (revision) => `${revision}.${generation}`;
+  const untoken = (revision) => {
+    if (typeof revision !== 'string' || !revision.endsWith(`.${generation}`))
+      throw new BudgetError(
+        'Budgettet er genstartet eller gendannet. Genindlæs før du ændrer data.',
+        409,
+      );
+    return revision.slice(0, -generation.length - 1);
+  };
+  const monthResponse = (row) => ({ ...row, revision: token(row.revision) });
   return http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'same-origin');
@@ -65,6 +86,52 @@ export function createServer(
       if (!ingressOnly) checkHost(req, hosts);
       const url = new URL(req.url, 'http://localhost');
       checkOverviewRequest(req, url.pathname, permissions);
+      const backupRoute = url.pathname === '/api/backup/restore';
+      if (
+        ['PUT', 'POST'].includes(req.method) &&
+        (backupRoute || url.pathname.startsWith('/api/months/'))
+      ) {
+        if (
+          req.headers['x-budget-request'] !== '1' ||
+          req.headers['sec-fetch-site'] === 'cross-site'
+        )
+          throw new BudgetError('Forespørgslen skal komme fra budgettet.', 403);
+        if (req.headers.origin) {
+          let origin;
+          try {
+            origin = new URL(req.headers.origin);
+          } catch {
+            throw new BudgetError('Ugyldig oprindelse.', 403);
+          }
+          if (!ingressOnly && origin.host !== req.headers.host)
+            throw new BudgetError('Ugyldig oprindelse.', 403);
+        }
+      }
+      if (req.method === 'GET' && url.pathname === '/api/backup/status') {
+        const info = backups.info();
+        return json(200, { ...info, revision: token(info.revision) });
+      }
+      const recovery = /^\/api\/backup\/recovery\/([^/]+)$/.exec(url.pathname);
+      if (req.method === 'GET' && (url.pathname === '/api/backup' || recovery)) {
+        const filename = recovery
+          ? recovery[1]
+          : `smart-budget-${new Date().toISOString().replaceAll(':', '-')}.json`;
+        const content = recovery ? backups.recovery(filename) : JSON.stringify(backups.export());
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Content-Disposition': `attachment; filename="${filename}"`,
+        });
+        return res.end(content);
+      }
+      if (req.method === 'POST' && backupRoute) {
+        const data = await body(req, MAX_BACKUP_BYTES + 1024);
+        if (!data || typeof data !== 'object' || Array.isArray(data))
+          throw new BudgetError('Ugyldig backup.');
+        const revision = untoken(data.revision);
+        const restored = backups.restore(data.backup, revision);
+        generation = randomUUID(); // Old tabs must never overwrite restored data, even if row revision numbers match.
+        return json(200, restored);
+      }
       if (req.method === 'GET' && url.pathname === '/api/health') {
         try {
           store.db.prepare('SELECT month FROM months LIMIT 1').get();
@@ -82,32 +149,19 @@ export function createServer(
           const { state, revision, ...overview } = row;
           return json(200, { ...overview, permissions });
         }
-        return json(200, { ...row, permissions });
+        return json(200, { ...monthResponse(row), permissions });
       }
       if (match && ['PUT', 'POST'].includes(req.method)) {
-        // A custom header + JSON prevents cross-origin form writes; no CORS is enabled.
-        if (req.headers['x-budget-request'] !== '1')
-          throw new BudgetError('Ugyldig forespørgsel.', 403);
-        if (req.headers['sec-fetch-site'] === 'cross-site')
-          throw new BudgetError('Forespørgslen skal komme fra budgettet.', 403);
-        if (req.headers.origin) {
-          let origin;
-          try {
-            origin = new URL(req.headers.origin);
-          } catch {
-            throw new BudgetError('Ugyldig oprindelse.', 403);
-          }
-          // HA's ingress proxy may replace Host; the source IP is verified above in HA mode.
-          if (!ingressOnly && origin.host !== req.headers.host)
-            throw new BudgetError('Ugyldig oprindelse.', 403);
-        }
         const data = await body(req);
         if (!data || typeof data !== 'object' || Array.isArray(data))
           throw new BudgetError('Ugyldige budgetdata.');
         if (req.method === 'PUT' && !match[2])
-          return json(200, store.save(match[1], data.state, data.revision));
+          return json(200, monthResponse(store.save(match[1], data.state, untoken(data.revision))));
         if (req.method === 'POST' && match[2])
-          return json(200, store.setClosed(match[1], match[2] === 'close', data.revision));
+          return json(
+            200,
+            monthResponse(store.setClosed(match[1], match[2] === 'close', untoken(data.revision))),
+          );
       }
       if (req.method === 'GET' && staticFiles.has(url.pathname)) {
         const [file, type] = staticFiles.get(url.pathname);

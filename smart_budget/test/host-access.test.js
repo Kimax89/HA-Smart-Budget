@@ -94,6 +94,9 @@ test('untrusted Host cannot read or change budgets even with matching Origin or 
     assert.deepEqual(store.db.prepare('SELECT * FROM months ORDER BY month').all(), rows);
     for (const host of ['localhost:8099', '127.0.0.1', '[::1]:8099', 'budget.example'])
       assert.equal(await request(host), 200);
+    saved.revision = (
+      await (await fetch(`http://127.0.0.1:${server.address().port}/api/months/2030-01`)).json()
+    ).revision;
     assert.equal(await request('budget.example', 'PUT'), 200);
   } finally {
     await new Promise((resolve) => server.close(resolve));

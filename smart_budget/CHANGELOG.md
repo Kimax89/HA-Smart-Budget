@@ -1,3 +1,11 @@
+## 0.2.17 — 2026-12-20
+
+- Tilføjer menuen Backup med komplet download og gendannelse af budget- og regnskabsdata fra én JSON-fil.
+- Gendannelse validerer filen, gemmer en sikkerhedskopi af eksisterende data og udskifter alle månedsrækker transaktionelt med integritetskontrol.
+- Bevarer historiske indkomster, rå JSON-tekster, revisionsnumre og låste snapshots uden genberegning. Databaseskema, slug og /data er uændrede.
+- Afviser gemmeforsøg fra gamle browserfaner efter gendannelse eller servergenstart ved hjælp af nye HTTP-revisionsmarkører.
+- Tilføjer integritetstest for identisk indhold før backup og efter gendannelse, fejlhåndtering og adgangsbeskyttelse.
+
 ## 0.2.16 — 2026-12-19
 
 - S08: opdaterer runtime til Node 24.24.0/Alpine 3.25 og installerer distributionens aktuelle rettelser.

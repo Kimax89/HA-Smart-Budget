@@ -38,6 +38,9 @@ let loaded,
   errorMessage = '',
   filter = '';
 let ledgerRequest = 0;
+let backupStatus,
+  backupFile = null,
+  backupNotice = '';
 let conflict = false;
 let editing,
   toastTimer,
@@ -163,6 +166,7 @@ async function load(target, { useDefaultMonth = false } = {}) {
     ledger = undefined;
     $('#month').value = month;
     if (tab === 'ledger') await loadLedger();
+    if (tab === 'backup') backupStatus = await api('backup/status');
   } catch (error) {
     errorMessage = error.message;
     $('#month').value = month;
@@ -658,6 +662,87 @@ function ledgerView() {
     )
   );
 }
+function backupView() {
+  const recovery = backupStatus?.recoveryBackup;
+  return panel(
+    'Backup',
+    'Backupen indeholder hele budgettet og regnskabet for alle gemte måneder og år.',
+    `<div class="backup-content">
+      <p>Alle personer, indkomster, konti, budgetposter, kategorier, betalinger og låste snapshots gemmes i én JSON-fil. Browserens tema/filtre og Home Assistant-konfiguration følger ikke med.</p>
+      <p>${backupStatus ? `${backupStatus.months} gemte måneder.` : 'Henter backupoplysninger…'}</p>
+      <button id="download-backup" class="primary" ${busy || !backupStatus ? 'disabled' : ''}>Download komplet backup</button>
+      <hr><h3>Gendan fra backup</h3>
+      <p>Gendannelse erstatter alle gemte budget- og regnskabsdata med filens indhold. Der gemmes automatisk en sikkerhedskopi af de eksisterende data før ændringen.</p>
+      <label for="backup-file">Vælg backupfil (JSON, højst 128 MiB)</label>
+      <input id="backup-file" type="file" accept=".json,application/json" ${busy ? 'disabled' : ''}>
+      <p id="backup-filename">${backupFile ? esc(backupFile.name) : 'Ingen fil valgt.'}</p>
+      <button id="restore-backup" class="primary" ${busy || !backupStatus || !backupFile ? 'disabled' : ''}>Gendan alt data</button>
+      ${backupNotice ? `<p role="status">${esc(backupNotice)}</p>` : ''}
+      ${recovery ? `<p><a href="./api/backup/recovery/${encodeURIComponent(recovery)}" download>Download sikkerhedskopi fra før seneste gendannelse</a></p>` : ''}
+      <p class="muted">Backupfiler indeholder private økonomiske oplysninger. Opbevar dem et sikkert sted.</p>
+    </div>`,
+  );
+}
+async function downloadBackup() {
+  if (!canEdit || busy || (dirty && !(await save()))) return;
+  busy = true;
+  errorMessage = '';
+  render();
+  try {
+    const response = await fetch('./api/backup');
+    if (!response.ok)
+      throw new Error((await response.json()).error ?? 'Backupen kunne ikke downloades.');
+    const url = URL.createObjectURL(await response.blob());
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `smart-budget-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('Backupen er klar til download.');
+  } catch (error) {
+    errorMessage = error.message;
+  } finally {
+    busy = false;
+    render();
+  }
+}
+async function restoreBackup() {
+  if (!canEdit || busy || !backupFile || !backupStatus) return;
+  const file = backupFile,
+    revision = backupStatus.revision;
+  busy = true;
+  errorMessage = '';
+  render();
+  let restored = false;
+  try {
+    if (file.size > 128 * 1024 * 1024) throw new Error('Backupfilen må højst være 128 MiB.');
+    let backup;
+    try {
+      backup = JSON.parse(await file.text());
+    } catch {
+      throw new Error('Backupfilen er ikke gyldig JSON.');
+    }
+    if (
+      !confirm(
+        'Gendan alt data fra denne backup? Alle nuværende måneder og regnskaber erstattes. Der gemmes først en sikkerhedskopi af de eksisterende data.',
+      )
+    )
+      return;
+    const result = await api('backup/restore', 'POST', { backup, revision });
+    dirty = false;
+    backupFile = null;
+    backupNotice = `${result.months} måneder er gendannet. Sikkerhedskopien fra før gendannelsen kan downloades nedenfor.`;
+    ++ledgerRequest;
+    ledger = undefined;
+    restored = true;
+  } catch (error) {
+    errorMessage = error.message;
+  } finally {
+    busy = false;
+    render();
+  }
+  if (restored) await load(month);
+}
 function render() {
   $('#navigation-menu').hidden = !canEdit;
   if (!canEdit) tab = 'overview';
@@ -687,6 +772,7 @@ function render() {
     items: itemsView,
     categories: categoriesView,
     ledger: ledgerView,
+    backup: backupView,
   }[tab](r);
   document
     .querySelectorAll('[data-tab]')
@@ -710,6 +796,13 @@ function render() {
     .querySelectorAll('[data-payment]')
     .forEach((b) => b.addEventListener('click', () => togglePayment(b.dataset.payment)));
   bindAccountPanels();
+  $('#download-backup')?.addEventListener('click', downloadBackup);
+  $('#restore-backup')?.addEventListener('click', restoreBackup);
+  $('#backup-file')?.addEventListener('change', (event) => {
+    backupFile = event.target.files?.[0] ?? null;
+    $('#backup-filename').textContent = backupFile?.name ?? 'Ingen fil valgt.';
+    $('#restore-backup').disabled = busy || !backupStatus || !backupFile;
+  });
   $('#item-filter-open')?.addEventListener('click', openItemFilters);
   $('#manage-categories')?.addEventListener('click', () => {
     tab = 'categories';
@@ -1029,9 +1122,22 @@ $('#next').addEventListener('click', () => stepMonth(1));
 document.querySelectorAll('[data-tab]').forEach((button) =>
   button.addEventListener('click', async () => {
     if (busy || !loaded || !canEdit) return;
+    if (button.dataset.tab === 'backup' && dirty && !(await save())) return;
     tab = button.dataset.tab;
     $('#navigation-menu').open = false;
     render();
+    if (tab === 'backup') {
+      busy = true;
+      try {
+        backupStatus = await api('backup/status');
+      } catch (error) {
+        backupStatus = undefined;
+        errorMessage = error.message;
+      } finally {
+        busy = false;
+        render();
+      }
+    }
     if (tab === 'ledger') {
       try {
         await loadLedger();

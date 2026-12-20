@@ -53,6 +53,11 @@ for module in app budget model validation payments; do request "$module.js" >/de
 # The init process can be root; the application process must not be.
 docker exec -i "$container" node --input-type=module < scripts/check-service-user.mjs
 if [[ "$variant" == Dockerfile ]]; then
+    docker run --rm -i --network budget-ci --ip 172.30.32.2 -e BACKUP_BASE=http://budget-ci:8099 --entrypoint node budget-check --input-type=module < scripts/check-backup-container.mjs
+else
+    docker exec -i "$container" node --input-type=module < scripts/check-backup-container.mjs
+fi
+if [[ "$variant" == Dockerfile ]]; then
     docker run --rm --network budget-ci --ip 172.30.32.4 --entrypoint node budget-check -e "fetch('http://budget-ci:8099/').then(r=>process.exit(r.status===403?0:1))"
 fi
 docker restart "$container"

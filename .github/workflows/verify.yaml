@@ -24,6 +24,16 @@ jobs:
       - run: npm test
         working-directory: smart_budget
       - run: node --check smart_budget/public/app.js
+      - name: Verify complete backup download and identical restore
+        run: node scripts/check-backup-integrity.mjs
+      - name: Retain synthetic backup integrity evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup-integrity
+          path: outputs/backup-integrity/run-*/integrity-results.json
+          if-no-files-found: warn
+          retention-days: 30
   containers:
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-latest' }}
     needs: test

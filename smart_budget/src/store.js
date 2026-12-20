@@ -11,6 +11,7 @@ import {
 
 export class BudgetStore {
   constructor(filename) {
+    this.filename = filename;
     this.db = new DatabaseSync(filename);
     try {
       const version = this.db.prepare('PRAGMA user_version').get().user_version;
