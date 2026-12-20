@@ -44,6 +44,7 @@ let backupStatus,
 let conflict = false;
 let editing,
   toastTimer,
+  toastAnimation,
   saving = false;
 const accountPanelStates = new Map();
 let accountLayout = 'multiple';
@@ -91,12 +92,109 @@ function amount(value) {
   const [whole, decimals = ''] = text.split('.');
   return Number(whole) * 100 + Number(decimals.padEnd(2, '0'));
 }
-function toast(message) {
-  $('#toast').textContent = message;
-  $('#toast').hidden = false;
+const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+
+// Keep native details semantics, including keyboard activation and the no-animation fallback.
+function bindAnimatedDetails(details, summary, content, duration, menu = false) {
+  if (!summary || !content) return;
+  let animation;
+  let target;
+  const cancel = () => {
+    if (animation) {
+      animation.onfinish = null;
+      animation.cancel();
+    }
+    animation = undefined;
+    target = undefined;
+    delete details.dataset.closing;
+  };
+  summary.addEventListener('click', (event) => {
+    if (!details.animate || reduceMotion()) {
+      cancel();
+      return;
+    }
+    event.preventDefault();
+    const opening = !(target ?? details.open);
+    const height = details.getBoundingClientRect().height;
+    const appearance = menu ? getComputedStyle(content) : null;
+    const opacity = appearance?.opacity;
+    const transform = appearance?.transform;
+    if (animation) {
+      animation.onfinish = null;
+      animation.cancel();
+    }
+    const wasOpen = details.open;
+    target = opening;
+    details.open = true;
+    details.dataset.closing = String(!opening);
+    const expandedHeight = details.getBoundingClientRect().height;
+    const collapsedHeight =
+      summary.getBoundingClientRect().height + details.offsetHeight - details.clientHeight;
+    const frames = menu
+      ? [
+          { opacity: wasOpen ? opacity : 0, transform: wasOpen ? transform : 'translateY(-6px)' },
+          { opacity: opening ? 1 : 0, transform: opening ? 'translateY(0)' : 'translateY(-6px)' },
+        ]
+      : [
+          { height: `${height}px` },
+          {
+            height: `${opening ? expandedHeight : collapsedHeight}px`,
+          },
+        ];
+    animation = (menu ? content : details).animate(frames, {
+      duration,
+      easing: 'cubic-bezier(0.2, 0, 0, 1)',
+    });
+    animation.onfinish = () => {
+      details.open = opening;
+      delete details.dataset.closing;
+      target = undefined;
+      animation = undefined;
+    };
+  });
+  // Escape, navigation and responsive layout can also change the native open state.
+  details.addEventListener('toggle', () => {
+    if (animation && !details.open) cancel();
+  });
+  return cancel;
+}
+
+function toast(message, success = false) {
+  const element = $('#toast');
+  if (toastAnimation) {
+    toastAnimation.onfinish = null;
+    toastAnimation.cancel();
+  }
+  element.textContent = message;
+  element.dataset.kind = success ? 'success' : 'message';
+  element.hidden = false;
+  toastAnimation =
+    !reduceMotion() && element.animate
+      ? element.animate(
+          [
+            { opacity: 0, transform: 'translate(-50%, 8px)' },
+            { opacity: 1, transform: 'translate(-50%, 0)' },
+          ],
+          { duration: 180, easing: 'ease-out' },
+        )
+      : undefined;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
-    $('#toast').hidden = true;
+    if (reduceMotion() || !element.animate) {
+      element.hidden = true;
+      return;
+    }
+    toastAnimation = element.animate(
+      [
+        { opacity: 1, transform: 'translate(-50%, 0)' },
+        { opacity: 0, transform: 'translate(-50%, 8px)' },
+      ],
+      { duration: 180, easing: 'ease-in' },
+    );
+    toastAnimation.onfinish = () => {
+      element.hidden = true;
+      toastAnimation = undefined;
+    };
   }, 4000);
 }
 async function api(route, method = 'GET', data) {
@@ -186,6 +284,7 @@ async function save() {
     loaded = await api(`months/${month}`, 'PUT', { state, revision: loaded.revision });
     state = structuredClone(loaded.state);
     dirty = false;
+    toast('Ændringer gemt.', true);
     return true;
   } catch (error) {
     conflict = error.status === 409;
@@ -220,6 +319,7 @@ async function toggleClosed() {
     if (tab === 'ledger') await loadLedger();
     toast(
       action === 'close' ? 'Måneden er afsluttet og med i regnskabet.' : 'Måneden er genåbnet.',
+      true,
     );
   } catch (error) {
     errorMessage = error.message;
@@ -243,7 +343,8 @@ function renderStatus() {
   $('#month').disabled = busy;
 }
 function card(label, value, note, highlight = false) {
-  return `<div class="card ${highlight ? 'highlight' : ''}"><div class="card-label">${label}</div><div class="card-value">${kr(value)}</div><div class="card-note">${note}</div></div>`;
+  const formatted = kr(value).replace('kr.', '<span class="currency-unit">kr.</span>');
+  return `<div class="card ${highlight ? 'highlight' : ''}"><div class="card-label">${label}</div><div class="card-value">${formatted}</div><div class="card-note">${note}</div></div>`;
 }
 function editName(kind, row) {
   const label = esc(row.name);
@@ -821,6 +922,17 @@ function bindAccountPanels() {
   const grid = document.querySelector('.account-grid');
   if (!grid?.getBoundingClientRect || typeof ResizeObserver === 'undefined') return;
   const panels = [...grid.querySelectorAll('[data-account-panel]')];
+  const cancelAnimations = new Map(
+    panels.map((panel) => [
+      panel,
+      bindAnimatedDetails(
+        panel,
+        panel.querySelector('summary'),
+        panel.querySelector('.account-panel-body'),
+        200,
+      ),
+    ]),
+  );
   let observedWidth;
   const syncLayout = () => {
     if (!grid.isConnected) return;
@@ -831,7 +943,10 @@ function bindAccountPanels() {
     const minimum = parseFloat(style.getPropertyValue('--account-min-width'));
     const gap = parseFloat(style.columnGap);
     accountLayout = width < 2 * minimum + gap ? 'single' : 'multiple';
-    for (const panel of panels) panel.open = accountPanelOpen(panel.dataset.accountPanel);
+    for (const panel of panels) {
+      cancelAnimations.get(panel)?.();
+      panel.open = accountPanelOpen(panel.dataset.accountPanel);
+    }
   };
   syncLayout();
   for (const panel of panels) {
@@ -1119,6 +1234,8 @@ function stepMonth(delta) {
 }
 $('#prev').addEventListener('click', () => stepMonth(-1));
 $('#next').addEventListener('click', () => stepMonth(1));
+
+bindAnimatedDetails($('#navigation-menu'), $('#navigation-toggle'), $('.header-nav'), 180, true);
 document.querySelectorAll('[data-tab]').forEach((button) =>
   button.addEventListener('click', async () => {
     if (busy || !loaded || !canEdit) return;

@@ -356,12 +356,15 @@ test('app automatically persists applied edits and removals, with saving and sav
     });
     await ui.addPerson();
     assert.match(ui.node('#status').innerHTML, /Gemmer…/);
+    assert.notEqual(ui.node('#toast').textContent, 'Ændringer gemt.');
     assert.equal(store.get(ui.control.month).state.people.length, 0);
     release();
     await settle();
     const saved = store.get(ui.control.month);
     assert.equal(saved.state.people[0].income, 1234567);
     assert.match(ui.node('#status').innerHTML, />Gemt</);
+    assert.equal(ui.node('#toast').textContent, 'Ændringer gemt.');
+    assert.equal(ui.node('#toast').dataset.kind, 'success');
     assert.doesNotMatch(ui.node('#status').innerHTML, /Gem måned/);
     await ui.action('tab', 'people');
     await ui.action('remove', 'people', saved.state.people[0].id);
@@ -381,6 +384,7 @@ test('failed autosave retains edits, warns before unload and retries before chan
     await ui.addPerson();
     await settle();
     assert.match(ui.node('#status').innerHTML, /Kunne ikke gemme/);
+    assert.notEqual(ui.node('#toast').textContent, 'Ændringer gemt.');
     assert.match(ui.node('#status').innerHTML, /Prøv at gemme igen/);
     let warned = false;
     ui.window.listeners.beforeunload({

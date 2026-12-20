@@ -1,3 +1,12 @@
+## 0.2.18 — 2026-12-20
+
+- Opdaterer det eksisterende grønne design med mere ensartede afstande, diskrete skygger og markering af tabelrækker.
+- Tilføjer ikoner og animation ved åbning/lukning af burgermenuen samt overgang mellem menuikon og kryds.
+- Animerer kontopaneler og deres pile, også ved gentagne klik og skift mellem smalt og bredt layout.
+- Viser en animeret gemmebesked med flueben, når serveren har bekræftet lagringen. Fejl vises fortsat særskilt.
+- Bevarer tastaturbetjening og respekterer reduceret bevægelse. Lyst og mørkt tema understøttes fortsat.
+- Ingen ændringer af beregninger, databaseskema, gemte måneder, låste snapshots, slug eller /data. Opdater den eksisterende installation for at bevare dens vedvarende data.
+
 ## 0.2.17 — 2026-12-20
 
 - Tilføjer menuen Backup med komplet download og gendannelse af budget- og regnskabsdata fra én JSON-fil.
