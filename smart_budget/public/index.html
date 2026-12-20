@@ -34,11 +34,33 @@
             ><span class="sr-only">Menu</span>
           </summary>
           <nav class="header-nav" aria-label="Budgetvisninger">
-            <button data-tab="overview" class="active">Overblik</button
-            ><button data-tab="items">Budgetposter</button
-            ><button data-tab="people">Personer</button><button data-tab="accounts">Konti</button
-            ><button data-tab="categories">Kategorier</button
-            ><button data-tab="ledger">Regnskab</button><button data-tab="backup">Backup</button>
+            <button data-tab="overview" class="active">
+              <img src="./icons/house.svg" alt="" />Overblik
+            </button>
+            <button data-tab="items">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1" /></svg
+              >Budgetposter
+            </button>
+            <button data-tab="people"><img src="./icons/users.svg" alt="" />Personer</button>
+            <button data-tab="accounts"><img src="./icons/credit-card.svg" alt="" />Konti</button>
+            <button data-tab="categories">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 3h8l10 10-8 8L3 11Z" />
+                <circle cx="7.5" cy="7.5" r="1" /></svg
+              >Kategorier
+            </button>
+            <button data-tab="ledger">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 3h9l5 5v13H5ZM14 3v6h5M9 13h6M9 17h6" /></svg
+              >Regnskab
+            </button>
+            <button data-tab="backup">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <ellipse cx="12" cy="5" rx="8" ry="3" />
+                <path d="M4 5v14c0 4 16 4 16 0V5M4 10c0 4 16 4 16 0M4 15c0 4 16 4 16 0" /></svg
+              >Backup
+            </button>
           </nav>
         </details>
       </div>
@@ -61,7 +83,7 @@
       <div id="messages" aria-live="polite"></div>
       <section id="content" aria-live="polite"><p>Henter budget…</p></section>
       <footer>
-        <span>Smart Budget · 0.2.17</span
+        <span>Smart Budget · 0.2.18</span
         ><span>Beløb i danske kroner · Personlige udgifter trækkes efter fordeling</span>
       </footer>
     </main>

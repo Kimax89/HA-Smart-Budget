@@ -10,6 +10,9 @@
   --paper: #fff;
   --accent: #dcedbc;
   --transfer-text: #153e75;
+  --surface-hover: #f0f5eb;
+  --shadow: 0 2px 4px #163c3505, 0 8px 24px #163c3508;
+  --shadow-raised: 0 4px 12px #163c3510, 0 16px 36px #163c3514;
 }
 
 /* Header colors stay identical in both themes. */
@@ -59,6 +62,9 @@
   --accent: #bedb9b;
   --transfer-text: #8dbbff;
   --button: #30473a;
+  --surface-hover: #263b30;
+  --shadow: 0 2px 4px #00000014, 0 8px 24px #0000001a;
+  --shadow-raised: 0 4px 12px #00000024, 0 16px 36px #00000033;
 }
 :root[data-theme='dark'] .topbar {
   color-scheme: light;
@@ -142,6 +148,15 @@ button {
 button:hover {
   filter: brightness(0.96);
 }
+button {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+button:active:not(:disabled) {
+  filter: brightness(0.92);
+}
 button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
@@ -207,6 +222,7 @@ h1 {
   padding: 6px;
   border: 1px solid var(--line);
   border-radius: 12px;
+  box-shadow: 0 2px 4px #163c3506;
 }
 .month-control input {
   border: 0;
@@ -277,6 +293,7 @@ h1 {
   background: var(--paper);
   border: 1px solid var(--line);
   padding: 22px;
+  box-shadow: var(--shadow);
 }
 .card.highlight {
   background: #e6edda;
@@ -298,12 +315,16 @@ h1 {
   color: var(--muted);
   margin-top: 8px;
 }
+.currency-unit {
+  white-space: nowrap;
+}
 .panel {
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 14px;
   margin-bottom: 22px;
   overflow: hidden;
+  box-shadow: var(--shadow);
 }
 .panel-heading {
   padding: 22px 23px;
@@ -347,6 +368,12 @@ th {
 td {
   padding: 17px 22px;
   border-bottom: 1px solid #edf0eb;
+}
+tbody tr {
+  transition: background-color 150ms ease;
+}
+tbody tr:hover {
+  background: var(--surface-hover);
 }
 tr:last-child td {
   border-bottom: 0;
@@ -553,10 +580,19 @@ input[type='month'] {
   color: #fff;
   border-radius: 10px;
   padding: 12px 20px;
-  box-shadow: 0 8px 40px #163c3522;
+  box-shadow: var(--shadow-raised);
   font-size: 13px;
-  z-index: 5;
+  z-index: 40;
   max-width: 90vw;
+  line-height: 1.5;
+  pointer-events: none;
+}
+.toast[data-kind='success']::before {
+  content: '✓';
+  display: inline-block;
+  margin-right: 10px;
+  font-size: 18px;
+  font-weight: 700;
 }
 .sr-only {
   position: absolute;
@@ -766,6 +802,18 @@ input[type='month'] {
   width: 100%;
   background: currentColor;
   border-radius: 2px;
+  transition:
+    transform 180ms ease,
+    opacity 180ms ease;
+}
+.header-menu[open]:not([data-closing='true']) .burger-icon span:first-child {
+  transform: translateY(7px) rotate(45deg);
+}
+.header-menu[open]:not([data-closing='true']) .burger-icon span:nth-child(2) {
+  opacity: 0;
+}
+.header-menu[open]:not([data-closing='true']) .burger-icon span:last-child {
+  transform: translateY(-7px) rotate(-45deg);
 }
 .header-nav {
   display: none;
@@ -779,7 +827,7 @@ input[type='month'] {
   color: #203d38;
   border: 1px solid var(--line);
   border-radius: 12px;
-  box-shadow: 0 12px 35px #163c352b;
+  box-shadow: var(--shadow-raised);
   z-index: 30;
 }
 .header-menu[open] .header-nav {
@@ -788,12 +836,27 @@ input[type='month'] {
   gap: 3px;
 }
 .header-nav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   background: transparent;
   padding: 12px 14px;
   min-height: 44px;
   text-align: left;
   font-size: 14px;
   font-weight: 500;
+}
+.header-nav :is(img, svg) {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.header-nav svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .header-nav button:hover {
   background: #f0f5eb;
@@ -818,16 +881,17 @@ main {
   margin-bottom: 16px;
 }
 .summary .card {
-  padding: 12px 16px;
-  border-radius: 10px;
+  padding: 18px 20px;
+  border-radius: 14px;
   min-width: 0;
 }
 .summary .card-label {
-  font-size: 11px;
-  margin-bottom: 5px;
+  font-size: 12px;
+  margin-bottom: 8px;
+  font-weight: 600;
 }
 .summary .card-value {
-  font-size: clamp(16px, 2.5vw, 25px);
+  font-size: clamp(16px, 2.5vw, 29px);
   line-height: 1.2;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -1034,8 +1098,9 @@ main {
   transform: rotate(45deg);
   flex-shrink: 0;
   margin-right: 3px;
+  transition: transform 200ms ease;
 }
-.account-panel[open] .account-chevron {
+.account-panel[open]:not([data-closing='true']) .account-chevron {
   transform: rotate(225deg);
   margin-top: 5px;
 }
@@ -1146,5 +1211,31 @@ main {
 @media (max-width: 360px) {
   .filter-column-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Preserve the header palette while giving the floating menu a matching dark surface. */
+:root[data-theme='dark'] .header-nav {
+  --green: #9bd4b5;
+  --line: #3a4e44;
+  background: var(--paper);
+  color: #e2ebe5;
+}
+:root[data-theme='dark'] .header-nav button:hover {
+  background: #263b30;
+}
+:root[data-theme='dark'] .header-nav button.active {
+  background: #2c4738;
+}
+:root[data-theme='dark'] .header-nav img {
+  filter: brightness(0) saturate(100%) invert(88%) sepia(15%) saturate(635%) hue-rotate(88deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  tbody tr,
+  .burger-icon span,
+  .account-chevron {
+    transition: none;
   }
 }
