@@ -1,0 +1,2 @@
+# Keep the official browser bundle byte-identical to the pinned npm distribution.
+smart_budget/public/vendor/chartjs/chart.umd.min.js -text

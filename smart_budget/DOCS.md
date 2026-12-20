@@ -131,6 +131,18 @@ Home Assistant og Docker bruger samme kode. Ved bygning til Home Assistant bruge
 
 Programmet starter med et tomt budget. Testene bruger opdigtede personer og beløb. Menuen Backup kan eksportere og gendanne alle gemte budget- og regnskabsdata i én fil. Ændringslog over brugerhandlinger er ikke implementeret og afventer godkendelse.
 
+## Historik
+
+Vælg **Historik** i menuen. Vælg enkelte måneder eller markér **Hele år** for at sammenligne samme måned over flere år eller udviklingen måned for måned. I tabellen under grafen vælger du med checkbokse, hvilke udgiftsposter Chart.js skal vise.
+
+**Postens fulde beløb** viser eksempelvis 12.000 kr. for en årlig post. **Månedens budgetbeløb** viser eksempelvis 1.000 kr. ved månedlig fordeling eller 12.000 kr. i betalingsmåneden og 0 kr. i øvrige måneder ved fordeling efter betalingsmåned. Det er budgettal og ikke faktiske bankbetalinger.
+
+Kun gemte månedsversioner bruges. Manglende måneder og poster vises som huller i grafen og som streger i tabellen. Afsluttede måneders værdier hentes fra deres gemte regnskab uden genberegning. Omdøbte poster følges via deres id; historiske, senere slettede poster kan ses ved at vælge deres måneder. Kontoen i tabellen er den senest registrerede i den valgte periode.
+
+Grafen respekterer mørkt tema og reduceret bevægelse, og alle værdier findes også i tabellen. Valg af perioder, poster og beløbstype er visningsvalg for den åbne fane og ændrer ikke budgetdata. Brugere med adgang kun til Overblikket beholder denne begrænsning.
+
+Chart.js leveres lokalt med appen; der kræves ingen CDN-forbindelse, og budgetdata sendes ikke til Chart.js. Licens og fastlåst kilde er dokumenteret i [biblioteksoversigten](../docs/THIRD-PARTY.md).
+
 ## Drift, backup og support
 
 Vælg **Backup** i menuen for at downloade en komplet JSON-fil eller gendanne fra en sådan fil. Gendannelse kræver bekræftelse og gemmer først en sikkerhedskopi af de aktuelle data. Se [backupvejledningen](../docs/BACKUP.md) og [integritetsrapporten](../docs/BACKUP-INTEGRITY.md). Brugere med adgang kun til Overblikket kan ikke hente eller gendanne backups.

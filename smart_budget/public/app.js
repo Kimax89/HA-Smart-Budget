@@ -1,4 +1,5 @@
 import { calculate, validateBudget } from './budget.js';
+import { HistoryView } from './history-view.js';
 import {
   itemColumns,
   itemFilterStatuses,
@@ -38,6 +39,7 @@ let loaded,
   errorMessage = '',
   filter = '';
 let ledgerRequest = 0;
+let historyView;
 let backupStatus,
   backupFile = null,
   backupNotice = '';
@@ -845,6 +847,7 @@ async function restoreBackup() {
   if (restored) await load(month);
 }
 function render() {
+  historyView?.unmount();
   $('#navigation-menu').hidden = !canEdit;
   if (!canEdit) tab = 'overview';
   renderStatus();
@@ -856,13 +859,18 @@ function render() {
     return;
   }
   const r = currentResult();
+  $('.heading').hidden = tab === 'history';
   $('#summary').hidden = tab !== 'overview';
   $('#summary').innerHTML =
     `<div class="cards">${card('Samlet indkomst', r.income, '')}${card('Fælles udgifter', r.sharedExpenses, '')}${card('Rådighedspulje', r.pool, '', true)}</div>`;
   $('#messages').innerHTML =
     (errorMessage ? `<div class="notice error">${esc(errorMessage)}</div>` : '') +
-    r.errors.map((e) => `<div class="notice error">${esc(e)}</div>`).join('') +
-    r.warnings.map((e) => `<div class="notice">${esc(e)}</div>`).join('') +
+    (tab === 'history'
+      ? ''
+      : r.errors.map((e) => `<div class="notice error">${esc(e)}</div>`).join('')) +
+    (tab === 'history'
+      ? ''
+      : r.warnings.map((e) => `<div class="notice">${esc(e)}</div>`).join('')) +
     (dirty
       ? '<div class="notice info">Ændringerne er endnu ikke gemt. De beholdes her, indtil lagringen lykkes. Andre gemte måneder ændres ikke.</div>'
       : '');
@@ -874,6 +882,7 @@ function render() {
     categories: categoriesView,
     ledger: ledgerView,
     backup: backupView,
+    history: () => '<section id="history-view" aria-label="Historik" aria-live="off"></section>',
   }[tab](r);
   document
     .querySelectorAll('[data-tab]')
@@ -897,6 +906,10 @@ function render() {
     .querySelectorAll('[data-payment]')
     .forEach((b) => b.addEventListener('click', () => togglePayment(b.dataset.payment)));
   bindAccountPanels();
+  if (tab === 'history') {
+    historyView ??= new HistoryView({ request: api });
+    void historyView.mount($('#history-view'));
+  }
   $('#download-backup')?.addEventListener('click', downloadBackup);
   $('#restore-backup')?.addEventListener('click', restoreBackup);
   $('#backup-file')?.addEventListener('change', (event) => {
@@ -1239,7 +1252,7 @@ bindAnimatedDetails($('#navigation-menu'), $('#navigation-toggle'), $('.header-n
 document.querySelectorAll('[data-tab]').forEach((button) =>
   button.addEventListener('click', async () => {
     if (busy || !loaded || !canEdit) return;
-    if (button.dataset.tab === 'backup' && dirty && !(await save())) return;
+    if (['backup', 'history'].includes(button.dataset.tab) && dirty && !(await save())) return;
     tab = button.dataset.tab;
     $('#navigation-menu').open = false;
     render();
