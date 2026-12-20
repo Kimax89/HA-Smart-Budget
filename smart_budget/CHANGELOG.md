@@ -1,4 +1,4 @@
-## 0.2.19 — ikke frigivet
+## 0.2.19 — 2026-12-20
 
 - Tilføjer Historik med lokalt leveret Chart.js 4.6.3, valg af måneder/hele år og udgiftsposter via checkbokse.
 - Graf og tabel kan vise postens fulde beløb eller månedens beregnede budgetbeløb.
