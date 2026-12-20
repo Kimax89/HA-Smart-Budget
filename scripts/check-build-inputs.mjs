@@ -66,6 +66,43 @@ export function checkBuildInputs(files) {
   );
 }
 
+export function checkToolchain(lock, files) {
+  assert.match(lock.buildx, /^v\d+\.\d+\.\d+$/);
+  assert.match(
+    lock.buildkit,
+    /^moby\/buildkit:v\d+\.\d+\.\d+@sha256:[a-f0-9]{64}$/,
+  );
+  assert.match(
+    lock.frontend,
+    /^docker\/dockerfile:[^@\s]+@sha256:[a-f0-9]{64}$/,
+  );
+  assert.equal(lock.sourceDateEpoch, 0);
+  assert.deepEqual(Object.keys(lock.buildxSha256).sort(), ["amd64", "arm64"]);
+  for (const hash of Object.values(lock.buildxSha256))
+    assert.match(hash, /^[a-f0-9]{64}$/);
+  for (const [file, text] of files) {
+    if (file.startsWith("smart_budget/Dockerfile"))
+      assert.ok(
+        text.startsWith(`# syntax=${lock.frontend}\n`),
+        `${file}: frontend must match toolchain lock`,
+      );
+    if (/\.ya?ml$/.test(file)) {
+      for (const block of text
+        .split(/(?=^\s*- uses:)/m)
+        .filter((s) => s.includes("- uses: docker/setup-buildx-action@"))) {
+        assert.ok(
+          block.includes(`version: ${lock.buildx}`),
+          `${file}: Buildx version must match toolchain lock`,
+        );
+        assert.ok(
+          block.includes(`driver-opts: image=${lock.buildkit}`),
+          `${file}: BuildKit must match toolchain lock`,
+        );
+      }
+    }
+  }
+}
+
 if (
   process.argv[1] &&
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
@@ -75,10 +112,21 @@ if (
     .filter((name) => /\.ya?ml$/.test(name))
     .map((name) => `.github/workflows/${name}`);
   names.push("smart_budget/Dockerfile", "smart_budget/Dockerfile.standalone");
-  checkBuildInputs(
-    new Map(
-      names.map((name) => [name, readFileSync(path.join(root, name), "utf8")]),
+  const files = new Map(
+    names.map((name) => [
+      name,
+      readFileSync(path.join(root, name), "utf8").replace(/\r\n/g, "\n"),
+    ]),
+  );
+  checkBuildInputs(files);
+  checkToolchain(
+    JSON.parse(
+      readFileSync(
+        path.join(root, "smart_budget/build/toolchain.json"),
+        "utf8",
+      ),
     ),
+    files,
   );
   console.log(
     "Build references are immutable; HA and standalone bases are aligned.",
