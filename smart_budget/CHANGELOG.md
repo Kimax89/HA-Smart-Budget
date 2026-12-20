@@ -1,4 +1,4 @@
-## 0.2.17 — ikke frigivet
+## 0.2.17 — 2026-12-20
 
 - Tilføjer menuen Backup med komplet download og gendannelse af budget- og regnskabsdata fra én JSON-fil.
 - Gendannelse validerer filen, gemmer en sikkerhedskopi af eksisterende data og udskifter alle månedsrækker transaktionelt med integritetskontrol.

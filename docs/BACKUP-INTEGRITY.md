@@ -1,5 +1,11 @@
 # Integritetstest af Backup
 
+## Frigivelse 0.2.17
+
+Frigivet til main den 20. december 2026 via [PR #2](https://github.com/Kimax89/HA-Smart-Budget/pull/2) efter brugerens godkendelse. Den testede runtime-kode er `841eaac60b71b6c1fa54eff2dd0c1defede3f6d3`; de efterfølgende frigivelsesændringer omfatter kun dokumentation og changelog.
+
+[Funktion, backupintegritet, alle fire native containerkontroller og begge tidligere-release-opgraderinger](https://github.com/Kimax89/HA-Smart-Budget/actions/runs/50549851757) er bestået. [Alle fire sikkerhedsscanninger](https://github.com/Kimax89/HA-Smart-Budget/actions/runs/50549851735) er bestået med 0 matches. Databaseskema, slug og vedvarende /data bevares, og opdateringen kræver ingen datamigrering. En eksisterende brugerinstallation opdateres først, når brugeren installerer opdateringen.
+
 ## Resultat
 
 **Bestået lokalt den 19. december 2026 kl. 22:40 UTC med Node 24.24.0. Alle 67 automatiske tests består.** Der er kun anvendt nyoprettede databaser med fiktive data. Ingen eksisterende bruger- eller produktionsdatabase er åbnet.
