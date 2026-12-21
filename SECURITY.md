@@ -19,7 +19,7 @@ Rapportens vurdering, eventuelle rettelser og opfølgning følges i det tilhøre
 
 ## Understøttede versioner
 
-Sikkerhedsrettelser vedligeholdes i den senest frigivne version på `main` med et versionsmærke `vX.Y.Z`. Aktuelt er det 0.2.19. Ældre versioner får ikke separate rettelsesudgivelser; opdatér den eksisterende installation efter [opdateringsproceduren](docs/UPDATING.md). Arbejdsgrene og draft-PR'er er ikke frigivne versioner.
+Sikkerhedsrettelser vedligeholdes i den senest frigivne version på `main` med et versionsmærke `vX.Y.Z`. Aktuelt er det 0.2.20. Ældre versioner får ikke separate rettelsesudgivelser; opdatér den eksisterende installation efter [opdateringsproceduren](docs/UPDATING.md). Arbejdsgrene og draft-PR'er er ikke frigivne versioner.
 
 Home Assistant-appen og standalone Docker på amd64 og arm64/aarch64 er omfattet. Node-runtime følger den fastlagte 24-serie; andre Node-hovedversioner er ikke omfattet af projektets testgrundlag. Home Assistant-installation kræver Supervisor. Begrænsede adgangstilstande kræver den Supervisor-version, der er angivet i [Ingress-vejledningen](docs/INGRESS.md).
 
