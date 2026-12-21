@@ -5,6 +5,9 @@ import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { webcrypto } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
+import { createServer } from '../src/server.js';
+import { captureStorage, assertStorage, largeDraft } from './storage-fixture.js';
 import { calculate, validateBudget } from '../src/budget.js';
 import { BudgetStore } from '../src/store.js';
 import { fixture } from './fixtures.js';
@@ -61,7 +64,7 @@ test('Backup menu downloads a single complete file and restores only after confi
     rmSync(directory, { recursive: true, force: true });
   }
 });
-function harness(store, now, canEdit = true) {
+function harness(store, now, canEdit = true, http = null) {
   const nodes = new Map();
   class Element {
     constructor() {
@@ -156,6 +159,7 @@ function harness(store, now, canEdit = true) {
     restores: 0,
   };
   const fetch = async (url, options) => {
+    if (http) return globalThis.fetch(new URL(url, http), options);
     const match = /months\/(\d{4}-\d{2})(?:\/(close|reopen))?/.exec(url);
     try {
       if (url.includes('/api/backup')) {
@@ -228,6 +232,7 @@ function harness(store, now, canEdit = true) {
   source = source.replace(/^import[\s\S]*?;\r?\n/gm, '');
   vm.runInContext(source, context);
   return {
+    context,
     node,
     control,
     window,
@@ -242,6 +247,76 @@ function harness(store, now, canEdit = true) {
     },
   };
 }
+
+for (const failure of ['locked', 'readonly', 'full'])
+  test(`real HTTP ${failure} failure never reports Gemt, retains draft, and retry preserves history`, async () => {
+    const directory = mkdtempSync(path.join(tmpdir(), 'budget-autosave-storage-'));
+    const filename = path.join(directory, 'budget.sqlite');
+    const store = new BudgetStore(filename);
+    const other = new DatabaseSync(filename);
+    seedBackupFixture(store);
+    const before = captureStorage(store);
+    const server = createServer(store);
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const ui = harness(
+      store,
+      '2030-03-15T12:00:00Z',
+      true,
+      `http://127.0.0.1:${server.address().port}/`,
+    );
+    const waitFor = async (expression) => {
+      for (let attempt = 0; attempt < 300; attempt++) {
+        if (vm.runInContext(expression, ui.context)) return;
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      assert.fail(`UI condition was not met: ${expression}`);
+    };
+    try {
+      await waitFor('Boolean(loaded)');
+      store.db.exec('PRAGMA busy_timeout=1');
+      if (failure === 'locked') other.exec('BEGIN IMMEDIATE');
+      if (failure === 'readonly') store.db.exec('PRAGMA query_only=ON');
+      if (failure === 'full')
+        store.db.exec(
+          `PRAGMA max_page_count=${store.db.prepare('PRAGMA page_count').get().page_count}`,
+        );
+      ui.context.storageDraft = largeDraft(store);
+      await vm.runInContext('state = storageDraft; dirty = true; save()', ui.context);
+      assert.match(ui.node('#status').innerHTML, /Kunne ikke gemme/);
+      assert.notEqual(ui.node('#toast').textContent, 'Ændringer gemt.');
+      assert.equal(vm.runInContext('dirty', ui.context), true);
+      assert.equal(vm.runInContext('state.items.length', ui.context), 2000);
+      let warned = false;
+      ui.window.listeners.beforeunload({
+        preventDefault() {
+          warned = true;
+        },
+      });
+      assert.equal(warned, true);
+      assertStorage(store, before);
+      if (other.isTransaction) other.exec('ROLLBACK');
+      store.db.exec('PRAGMA query_only=OFF; PRAGMA max_page_count=1073741823');
+      await vm.runInContext('save()', ui.context);
+      assert.match(ui.node('#status').innerHTML, />Gemt</);
+      assert.equal(vm.runInContext('dirty', ui.context), false);
+      assert.equal(store.get('2030-03').state.items.length, 2000);
+      const after = captureStorage(store);
+      assert.deepEqual(
+        after.rows.filter((row) => row.month !== '2030-03'),
+        before.rows.filter((row) => row.month !== '2030-03'),
+      );
+      assert.deepEqual(after.ledgers, before.ledgers);
+    } finally {
+      if (other.isTransaction) other.exec('ROLLBACK');
+      server.closeAllConnections();
+      await new Promise((resolve) => server.close(resolve));
+      other.close();
+      store.close();
+      assert.equal(path.dirname(directory), path.resolve(tmpdir()));
+      assert.match(path.basename(directory), /^budget-autosave-storage-/);
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
 test('filter popup applies and resets columns/account/status without changing a locked budget or ledger', async () => {
   const store = new BudgetStore(':memory:');
   try {
