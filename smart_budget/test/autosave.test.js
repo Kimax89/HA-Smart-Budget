@@ -255,7 +255,7 @@ for (const failure of ['locked', 'readonly', 'full'])
     const store = new BudgetStore(filename);
     const other = new DatabaseSync(filename);
     seedBackupFixture(store);
-    const before = captureStorage(store);
+    let before;
     const server = createServer(store);
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     const ui = harness(
@@ -273,6 +273,10 @@ for (const failure of ['locked', 'readonly', 'full'])
     };
     try {
       await waitFor('Boolean(loaded)');
+      await vm.runInContext('state.people[0].income += 100; dirty = true; save()', ui.context);
+      assert.equal(ui.node('#toast').textContent, 'Ændringer gemt.');
+      assert.equal(ui.node('#toast').hidden, false);
+      before = captureStorage(store);
       store.db.exec('PRAGMA busy_timeout=1');
       if (failure === 'locked') other.exec('BEGIN IMMEDIATE');
       if (failure === 'readonly') store.db.exec('PRAGMA query_only=ON');

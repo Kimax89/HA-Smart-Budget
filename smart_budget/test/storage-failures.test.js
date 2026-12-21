@@ -144,11 +144,23 @@ for (const phase of ['before-commit', 'after-commit'])
         });
       });
       assert.ok(
-        statSync(filename + '-wal').size > 32,
-        'There must be real WAL frames before forced termination',
+        statSync(filename + '-wal').size > 65536,
+        'The large transaction must have written real WAL frames, beyond a header-only startup write',
       );
       const expected =
         phase === 'after-commit' ? JSON.parse(readFileSync(evidence, 'utf8')) : before;
+      if (phase === 'after-commit') {
+        assert.deepEqual(
+          expected.rows.filter((row) => row.month !== '2030-03'),
+          before.rows.filter((row) => row.month !== '2030-03'),
+        );
+        assert.deepEqual(expected.ledgers, before.ledgers);
+        assert.deepEqual(expected.schema, before.schema);
+        assert.equal(
+          JSON.parse(expected.rows.find((row) => row.month === '2030-03').state).items.length,
+          2000,
+        );
+      }
       child.kill('SIGKILL');
       await exited;
       store = new BudgetStore(filename);

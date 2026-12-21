@@ -4,7 +4,9 @@
 
 Implementeret på arbejdsgrenen efter brugerens godkendelse; afventer den fulde CI-kontrol og efterfølgende gennemgang/frigivelse. Kun isolerede, fiktive testdatabaser anvendes. Appens slug, `/data`, volumenidentitet, databaseversion og finansielle beregninger er uændrede. Der er ingen migrering, geninitialisering eller omskrivning af historiske snapshots.
 
-Den eneste ændring i produktionslogikken er, at `BudgetStore.transaction` kun kalder ROLLBACK, hvis SQLite stadig har en aktiv transaktion. SQLite kan allerede have rullet tilbage ved fx SQLITE_FULL. Den nye regressionstest påviste, at den ekstra rollback tidligere skjulte den oprindelige fejl. Nu bevares fejlen, og efter frigivelse af årsagen kan der gemmes igen.
+`BudgetStore.transaction` kalder nu kun ROLLBACK, hvis SQLite stadig har en aktiv transaktion. SQLite kan allerede have rullet tilbage ved fx SQLITE_FULL. Den nye regressionstest påviste, at den ekstra rollback tidligere skjulte den oprindelige fejl. Nu bevares fejlen, og efter frigivelse af årsagen kan der gemmes igen.
+
+Frontendens gemmefunktion fjerner desuden en tidligere succesbesked, når en ny lagring begynder. En real-HTTP-test med en vellykket skrivning efterfulgt af en fejl viste ellers, at en gammel “Ændringer gemt”-besked kunne stå ved siden af fejlstatussen. Animeret ind-/udgang og timer annulleres før beskeden skjules; en ny succes vises først efter bekræftet lagring. Design og beregningsregler bevares.
 
 ## D02: faktiske tidligere kodeudgaver
 

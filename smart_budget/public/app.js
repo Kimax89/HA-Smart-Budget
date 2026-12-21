@@ -278,6 +278,18 @@ async function load(target, { useDefaultMonth = false } = {}) {
 async function save() {
   if (!canEdit || busy || loaded?.closed) return false;
   if (!dirty) return true;
+  // A previous success must not remain visible while a newer write is pending or fails.
+  if ($('#toast').dataset.kind === 'success') {
+    clearTimeout(toastTimer);
+    if (toastAnimation) {
+      toastAnimation.onfinish = null;
+      toastAnimation.cancel();
+      toastAnimation = undefined;
+    }
+    $('#toast').hidden = true;
+    $('#toast').textContent = '';
+    delete $('#toast').dataset.kind;
+  }
   busy = true;
   saving = true;
   errorMessage = '';

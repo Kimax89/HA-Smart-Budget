@@ -168,7 +168,7 @@ Roadmappet er sammenholdt med alle tre lokale delrapporter og den samlede forbed
 | Ældre Supervisor, revisionskonflikt, regnskabskapløb, HTTP-størrelse og manglende DB-sundhedstjek | B01–B05 og S01 er lavet; øvrige udvidelser afventer godkendelse. | B01–B05; resterende HA-verifikation i S01, udvidet konfliktflow i F02 og dybere diagnostik i D04/T08 |
 | Host-kontrol, indlejring, forsyningskæde, container-scanning og begrænsede rettigheder            | S02–S04 er lavet; S06–S07 afventer godkendelse.                  | S02–S04 og S06–S07                                                                                   |
 | Sikkerhedsrapportering og faktisk HA-adgangstest                                                  | S05 og S01 er lavet.                                             | S05 og S01                                                                                           |
-| Backup, gendannelse, ældre opgraderinger, disk-/DB-/crashfejl og WAL                              | D06 er lavet; D01–D03 afventer godkendelse.                      | D01–D03 og D06                                                                                       |
+| Backup, gendannelse, ældre opgraderinger, disk-/DB-/crashfejl og WAL                              | D06 er lavet; D02–D03 er til kontrol; D01 afventer godkendelse.                      | D01–D03 og D06                                                                                       |
 | Integritet, lav diskplads, migreringer og versioner af nye snapshots                              | Afventer godkendelse.                                            | D04–D05 og T08                                                                                       |
 | Driftslogs, korrelation uden private data og kontrolleret nedlukning                              | Afventer godkendelse.                                            | T03                                                                                                  |
 | Timeout, mistet PUT-svar, ikke-JSON-fejl og tværgående regressionstests                           | Afventer godkendelse.                                            | T01–T02, T05 og T09                                                                                  |
@@ -178,7 +178,7 @@ Roadmappet er sammenholdt med alle tre lokale delrapporter og den samlede forbed
 | Controller/CSS-oprydning og ajourført dokumentation                                               | Afventer godkendelse.                                            | T06–T07                                                                                              |
 | Ændringshistorik, kladder/fletning, afhængige poster, faktiske betalinger og flere fælleskonti    | F01–F05 afventer godkendelse.                                    | F01–F05; eksisterende databeskyttelse og rollekrav bevares                                           |
 
-Gennemgangen præciserede især driftskontroller, tilbagevendende scanning, snapshots og testdækning. De fem oprindelige rettelser genåbnes ikke som fejl; deres udvidelser følges under egne ID'er. Alle nye og præciserede fremtidige arbejdspakker afventer fortsat brugerens accept.
+Gennemgangen præciserede især driftskontroller, tilbagevendende scanning, snapshots og testdækning. De fem oprindelige rettelser genåbnes ikke som fejl; deres udvidelser følges under egne ID'er. Fremtidige arbejdspakker afventer godkendelse, medmindre deres statusrække viser, at de allerede er godkendt, til kontrol eller lavet.
 
 ## Opfølgning og grundlag
 
