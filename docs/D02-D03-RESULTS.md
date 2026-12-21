@@ -2,7 +2,7 @@
 
 ## Omfang og status
 
-Implementeret på arbejdsgrenen efter brugerens godkendelse; afventer den fulde CI-kontrol og efterfølgende gennemgang/frigivelse. Kun isolerede, fiktive testdatabaser anvendes. Appens slug, `/data`, volumenidentitet, databaseversion og finansielle beregninger er uændrede. Der er ingen migrering, geninitialisering eller omskrivning af historiske snapshots.
+Implementeret og CI-verificeret på kodecommit `3a0a341a2d7c52875a4d2c3736734a90b11d2ed8`; afventer gennemgang/frigivelse i [PR #8](https://github.com/Kimax89/HA-Smart-Budget/pull/8), som bygger på roadmap-PR #7. Kun isolerede, fiktive testdatabaser anvendes. Appens slug, `/data`, volumenidentitet, databaseversion og finansielle beregninger er uændrede. Der er ingen migrering, geninitialisering eller omskrivning af historiske snapshots.
 
 `BudgetStore.transaction` kalder nu kun ROLLBACK, hvis SQLite stadig har en aktiv transaktion. SQLite kan allerede have rullet tilbage ved fx SQLITE_FULL. Den nye regressionstest påviste, at den ekstra rollback tidligere skjulte den oprindelige fejl. Nu bevares fejlen, og efter frigivelse af årsagen kan der gemmes igen.
 
@@ -47,6 +47,6 @@ Ved fejl sammenlignes alle testmåneder, personer, indkomster, konti, poster, ka
 
 ## Kontroller og begrænsninger
 
-De 98 lokale tests består, inklusive de nye historiske kodeudgaver, real-HTTP-/UI-forløb og procesafbrydelser. Den egentlige ENOSPC- og rettighedstest køres på Linux i CI, fordi udviklingsmaskinen er Windows uden lokal Docker. CI kræver alle fire varianter/arkitekturer, de ni opgraderingsbaselines og de eksisterende sikkerheds-/reproducerbarhedskontroller; links og slutresultater registreres i PR før frigivelse.
+De 98 tests består lokalt og i CI, inklusive de nye historiske kodeudgaver, real-HTTP-/UI-forløb og procesafbrydelser. Den egentlige ENOSPC- og rettighedstest er bestået på Linux i CI i alle fire kombinationer af variant/arkitektur; udviklingsmaskinen er Windows uden lokal Docker. [Funktion/databevaring](https://github.com/Kimax89/HA-Smart-Budget/actions/runs/50902455730) er bestået med alle ni opgraderingsbaselines, fire native container-/filsystemkontroller og fire reproducerbarhedspar. [Alle fire sikkerhedsscanninger](https://github.com/Kimax89/HA-Smart-Budget/actions/runs/50902455703) er også bestået. Begge kørsler gælder kodecommit `3a0a341`; efterfølgende rettelser af denne dokumentation ændrer ikke den testede appkode.
 
 Frontendtesten anvender en DOM-adapter med den rigtige controller og HTTP; den er ikke en automatisk visuel browsertest og afslutter ikke T05. Windows-procesafbrydelse og Linux SIGKILL tester procesdød, ikke pludseligt strømsvigt eller en fysisk defekt disk. D01's HA cold backup, D04's integritetsdiagnostik og T03's fulde nedluknings-/logningsarbejde er fortsat særskilte opgaver.
