@@ -23,7 +23,7 @@ Sikkerhedsrettelser vedligeholdes i den senest frigivne version på `main` med e
 
 Home Assistant-appen og standalone Docker på amd64 og arm64/aarch64 er omfattet. Node-runtime følger den fastlagte 24-serie; andre Node-hovedversioner er ikke omfattet af projektets testgrundlag. Home Assistant-installation kræver Supervisor. Begrænsede adgangstilstande kræver den Supervisor-version, der er angivet i [Ingress-vejledningen](docs/INGRESS.md).
 
-Appen er fortsat markeret experimental. Automatiske container- og adgangstests erstatter ikke en afprøvning på en rigtig HA-testinstallation; S01 og D01 i [roadmap](ROADMAP.md) er ikke gennemført. Der loves ingen bestemt svartid eller rettelsesfrist. Bekræftede alvorlige sikkerhedsproblemer og risiko for datatab prioriteres før nye funktioner.
+Appen er fortsat markeret experimental. S01 i [roadmap](ROADMAP.md) er afsluttet efter brugerens bekræftede afprøvning i en rigtig Home Assistant-installation med forskellige brugerniveauer. D01's særskilte HA-backup-/gendannelsestest er ikke gennemført. Automatiske container- og adgangstests og brugerens manuelle HA-test er forskellige kontrolgrundlag. Der loves ingen bestemt svartid eller rettelsesfrist. Bekræftede alvorlige sikkerhedsproblemer og risiko for datatab prioriteres før nye funktioner.
 
 ## Sikkerhedsopdateringer
 
