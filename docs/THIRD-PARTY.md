@@ -1,5 +1,9 @@
 # Tredjepartsbiblioteker
 
+## Arkiverede Alpine-pakker
+
+`smart_budget/build/apk` indeholder uændrede officielle signerede pakker fra Alpine 3.25 til amd64 og arm64. `lock.json` angiver oprindelig downloadadresse, versionsnummer, licens og kontrolsum for hver fil. Pakkerne er byggede leverandørdistributioner; de ændres ikke af projektet. De tilhørende pakkeopskrifter og kildehenvisninger findes i [Alpines aports](https://gitlab.alpinelinux.org/alpine/aports/-/tree/3.25-stable/main) under pakkenavnet eller dens origin-pakke (fx `gcc` for `libgcc`/`libstdc++` og `openssl` for `libcrypto3`/`libssl3`). Eksisterende licensoplysninger og leverandørsignaturer bevares i APK-filerne. Se [byggevejledningen](BUILD-INPUTS.md) for validering og opdatering af hele pakkesættet.
+
 ## Chart.js til Historik
 
 - Bibliotek: [Chart.js 4.6.3](https://github.com/chartjs/Chart.js/releases/tag/v4.6.3), MIT-licens.

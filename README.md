@@ -28,7 +28,9 @@ docker compose up -d --build
 
 Se [roadmap](ROADMAP.md) for den prioriterede fremtidige arbejdsplan: sikkerhed, databevaring, stabilitet og derefter funktionalitet.
 
-Læs [vejledningen](smart_budget/DOCS.md) for beregningsregler, månedshistorik og installation. Version: **0.2.19**. GitHub Actions kontrollerer beregninger, automatisk lagring, SQLite, API, månedsregnskab og containerbygning. Installation på en rigtig Home Assistant-vært skal stadig afprøves.
+Se [sikker opdatering](docs/UPDATING.md) for backup, bevarelse af den eksisterende datavolumen og kontrol efter opdatering samt [sikkerhedspolitikken](SECURITY.md) for understøttede versioner og rapportering.
+
+Læs [vejledningen](smart_budget/DOCS.md) for beregningsregler, månedshistorik og installation. Version: **0.2.20**. GitHub Actions kontrollerer beregninger, automatisk lagring, SQLite, API, månedsregnskab og containerbygning. Installation på en rigtig Home Assistant-vært skal stadig afprøves.
 
 Home Assistant-konfigurationen følger [App configuration](https://contributors.home-assistant.io/apps/reference/configuration/) og [Ingress](https://contributors.home-assistant.io/apps/guides/ingress/).
 

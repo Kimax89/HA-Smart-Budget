@@ -16,3 +16,17 @@ Medtag gerne:
 Issues er offentlige. Del aldrig adgangskoder, tokens, personoplysninger, produktionsdatabaser eller private budget- og regnskabsdata. Brug fiktive eksempler, og fjern følsomme oplysninger fra logs og skærmbilleder før offentliggørelse.
 
 Rapportens vurdering, eventuelle rettelser og opfølgning følges i det tilhørende issue.
+
+## Understøttede versioner
+
+Sikkerhedsrettelser vedligeholdes i den senest frigivne version på `main` med et versionsmærke `vX.Y.Z`. Aktuelt er det 0.2.20. Ældre versioner får ikke separate rettelsesudgivelser; opdatér den eksisterende installation efter [opdateringsproceduren](docs/UPDATING.md). Arbejdsgrene og draft-PR'er er ikke frigivne versioner.
+
+Home Assistant-appen og standalone Docker på amd64 og arm64/aarch64 er omfattet. Node-runtime følger den fastlagte 24-serie; andre Node-hovedversioner er ikke omfattet af projektets testgrundlag. Home Assistant-installation kræver Supervisor. Begrænsede adgangstilstande kræver den Supervisor-version, der er angivet i [Ingress-vejledningen](docs/INGRESS.md).
+
+Appen er fortsat markeret experimental. Automatiske container- og adgangstests erstatter ikke en afprøvning på en rigtig HA-testinstallation; S01 og D01 i [roadmap](ROADMAP.md) er ikke gennemført. Der loves ingen bestemt svartid eller rettelsesfrist. Bekræftede alvorlige sikkerhedsproblemer og risiko for datatab prioriteres før nye funktioner.
+
+## Sikkerhedsopdateringer
+
+CI scanner begge containervarianter på begge arkitekturer ved ændringer og ugentligt. Vedligeholderen vurderer fund efter [scanningspolitikken](docs/CONTAINER-SECURITY.md). Afhængighedsopdateringer skal gennemgås som PR'er og bestå de relevante sikkerheds-, backup- og databevaringskontroller før frigivelse; der er ingen automatisk sammenfletning eller opdatering af brugerinstallationer.
+
+Se [byggegrundlaget](docs/BUILD-INPUTS.md) for fastlåste referencer, opdateringsforslag og begrænsninger i reproducerbarheden. En bestået scanning er en dateret kontrol, ikke en garanti mod alle sårbarheder.

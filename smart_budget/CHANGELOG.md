@@ -1,3 +1,11 @@
+## 0.2.20 — 2026-12-21
+
+- Fastlåser Actions, containergrundlag, BuildKit og Dockerfile-frontenden til SHA/digest samt Buildx til en verificeret binærversion.
+- Arkiverer officielle signerede Alpine-pakker til begge arkitekturer og installerer dem uden netværk. Bevarer BusyBox-r13 uden den tidligere variable kildebygning.
+- Tilføjer kontrol af reproducerbare OCI-bygninger med separate kolde BuildKit-daemoner og sammenligning af manifest, konfiguration og alle komprimerede lag.
+- Konfigurerer Dependabot-forslag uden automerge og dokumenterer understøttelse, sikker opdatering, backup og bevarelse af datavolumen.
+- Ingen ændringer i databaseformat, beregninger, gemte budget-/regnskabsdata, låste snapshots, slug eller /data. Ingen datamigrering er nødvendig.
+
 ## 0.2.19 — 2026-12-20
 
 - Tilføjer Historik med lokalt leveret Chart.js 4.6.3, valg af måneder/hele år og udgiftsposter via checkbokse.
