@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { BudgetStore } from "./src/store.js";
 import * as budget from "./src/budget.js";
 
@@ -210,11 +211,19 @@ try {
       JSON.stringify(
         {
           passed: true,
+          phase: process.env.UPGRADE_CHECK_PHASE ?? "local-reopen",
           baselineVersion: baseline.version,
           months: baseline.rows.length,
           rowsIdentical: true,
           ledgersIdentical: true,
           databaseIntegrity: "ok",
+          rowsSha256: createHash("sha256")
+            .update(JSON.stringify(baseline.rows))
+            .digest("hex"),
+          ledgersSha256: createHash("sha256")
+            .update(JSON.stringify(baseline.ledgers))
+            .digest("hex"),
+          closedMonths: baseline.rows.filter((row) => row.closed).length,
         },
         null,
         2,

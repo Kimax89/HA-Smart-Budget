@@ -28,7 +28,7 @@ Sammenligningen kræver identiske rå månedsrækker, JSON-tekster, revisionsnum
 
 Ældre dokumenter kan få kendte visningsstandarder ved læsning: tomme kategori-/betalingslister, automatisk kontoikon, betalingsdag 1, ingen kategori samt beregnet betalingsstatus/dato. Testen tillader kun disse konkrete tilføjelser og kontrollerer deres værdier. Alle oprindelige værdier skal stadig matche. Rå data og regnskabssnapshots skal være helt uændrede; der er ingen generel ignorering af nye felter eller økonomiske forskelle.
 
-CI gemmer `outputs/upgrade/<baseline>/result.json` som artifact. Det indeholder versionsnummer og resultat uden private data. Container-/volumennavne er unikke og begrænset til testen; ingen eksisterende budgetvolumen bruges.
+CI gemmer separate `upgrade.json`, `restart.json` og `replacement.json` under `outputs/upgrade/<baseline>/` som artifact. De indeholder fase, versionsnummer, antal måneder, kontrolsummer af rå rækker/regnskaber og resultat uden private data. En senere fejl kan derfor ikke skjules af et tidligere bestået resultat. Container-/volumennavne er unikke og begrænset til testen; ingen eksisterende budgetvolumen bruges.
 
 ## D03: fejlscenarier
 
