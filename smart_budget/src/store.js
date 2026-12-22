@@ -72,7 +72,8 @@ export class BudgetStore {
       this.db.exec('COMMIT');
       return value;
     } catch (error) {
-      this.db.exec('ROLLBACK');
+      // SQLite can already have rolled back after SQLITE_FULL/IOERR. Keep the original error.
+      if (this.db.isTransaction) this.db.exec('ROLLBACK');
       throw error;
     }
   }

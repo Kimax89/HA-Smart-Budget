@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "24.24.0"
@@ -68,6 +70,8 @@ jobs:
         run: docker run --rm budget-check node --input-type=module -e "import {BudgetStore} from './src/store.js'; const s=new BudgetStore(':memory:'); if(s.get('2030-01').state.people.length!==0) process.exit(1); s.close();"
       - name: Check HTTP, Ingress, unprivileged service and data upgrade
         run: bash scripts/smoke-container.sh '${{ matrix.dockerfile }}'
+      - name: Check real ENOSPC and read-only filesystem without budget volumes
+        run: docker run --rm -i --user 1000:1000 --tmpfs /failure:rw,size=4m,mode=0700,uid=1000,gid=1000 --entrypoint node budget-check --input-type=module < scripts/check-storage-failures.mjs
       - name: Show container logs on failure
         if: failure()
         run: docker logs budget-ci || true
@@ -111,11 +115,15 @@ jobs:
       fail-fast: false
       matrix:
         baseline:
+          - d423bd71462d7cbec3ef8d2aad1798cea5085b02 # 0.1.0, first format
+          - 999736b212ca11046b069cbf182c61ea88d6d46e # 0.2.0, categories and payments
+          - ef0810bb5b815d0f4e46adf797879832c78c598b # 0.2.2, account icons
           - 1d51cbda10449b3e1acb945d7a0ae4061013d8fb # 0.2.12
           - 755c9e5b4aadd3a42f806bf8f827ecbc8067edf8 # 0.2.15
           - bc555c21f958a6e4674b48c47a43f24433aea7aa # 0.2.17
           - 6f21b6cfb8d594d8939a57adf9893adda459fcb9 # 0.2.18
           - eaf1cc4fa5284b053f307492dee0cee08fde5dc7 # 0.2.19
+          - d4d0790669a80f25b59f2acafe4b2c2ea9a7456f # 0.2.20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -124,3 +132,11 @@ jobs:
         env:
           UPGRADE_BASELINE: ${{ matrix.baseline }}
         run: bash scripts/check-upgrade.sh
+      - name: Retain upgrade integrity evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: upgrade-${{ matrix.baseline }}
+          path: outputs/upgrade/
+          if-no-files-found: warn
+          retention-days: 30

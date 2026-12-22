@@ -1,3 +1,10 @@
+## 0.2.21 — 2026-12-22
+
+- Udvider databevaringstests til faktisk kode fra første formatserie og indførelsen af kategorier, betalinger og kontoikoner.
+- Tilføjer fejltests med SQLITE_FULL, databaselås, skrivebeskyttelse, tvungen procesafbrydelse og eksisterende WAL samt reel ENOSPC og filrettigheder i isolerede containere.
+- Bevarer den oprindelige SQLite-fejl, hvis SQLite allerede selv har rullet transaktionen tilbage. Ingen ændring af databaseskema, gemte rækker, snapshots, slug eller /data.
+- Fjerner en tidligere succesbesked, når en ny lagring begynder, så en efterfølgende fejl ikke ledsages af en gammel “Ændringer gemt”-besked.
+
 ## 0.2.20 — 2026-12-21
 
 - Fastlåser Actions, containergrundlag, BuildKit og Dockerfile-frontenden til SHA/digest samt Buildx til en verificeret binærversion.
