@@ -2,7 +2,7 @@
 
 ## Omfang og status
 
-Implementeret og CI-verificeret på kodecommit `3a0a341a2d7c52875a4d2c3736734a90b11d2ed8`; afventer gennemgang/frigivelse i [PR #8](https://github.com/Kimax89/HA-Smart-Budget/pull/8), som bygger på roadmap-PR #7. Kun isolerede, fiktive testdatabaser anvendes. Appens slug, `/data`, volumenidentitet, databaseversion og finansielle beregninger er uændrede. Der er ingen migrering, geninitialisering eller omskrivning af historiske snapshots.
+Frigivet som **0.2.21** den 2026-12-22 via [PR #8](https://github.com/Kimax89/HA-Smart-Budget/pull/8), efter indarbejdelse af roadmap-PR #7. Implementeringen er CI-verificeret på kodecommit `3a0a341a2d7c52875a4d2c3736734a90b11d2ed8`; den sidste kontrol før versionsløftet er også bestået på `a8f4adb` med [funktion/databevaring](https://github.com/Kimax89/HA-Smart-Budget/actions/runs/50903538282) og [sikkerhed](https://github.com/Kimax89/HA-Smart-Budget/actions/runs/50903538272). Kun isolerede, fiktive testdatabaser anvendes. Appens slug, `/data`, volumenidentitet, databaseversion og finansielle beregninger er uændrede. Der er ingen migrering, geninitialisering eller omskrivning af historiske snapshots.
 
 `BudgetStore.transaction` kalder nu kun ROLLBACK, hvis SQLite stadig har en aktiv transaktion. SQLite kan allerede have rullet tilbage ved fx SQLITE_FULL. Den nye regressionstest påviste, at den ekstra rollback tidligere skjulte den oprindelige fejl. Nu bevares fejlen, og efter frigivelse af årsagen kan der gemmes igen.
 

@@ -1,4 +1,4 @@
-## Ikke frigivet – D02–D03
+## 0.2.21 — 2026-12-22
 
 - Udvider databevaringstests til faktisk kode fra første formatserie og indførelsen af kategorier, betalinger og kontoikoner.
 - Tilføjer fejltests med SQLITE_FULL, databaselås, skrivebeskyttelse, tvungen procesafbrydelse og eksisterende WAL samt reel ENOSPC og filrettigheder i isolerede containere.
