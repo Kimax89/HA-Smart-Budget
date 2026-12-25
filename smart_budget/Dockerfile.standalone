@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # Official signed packages are archived for an offline, immutable installation.
 ARG SOURCE_DATE_EPOCH=0
-FROM node:24.24.0-alpine3.25@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
+FROM node:26.15.1-alpine3.25@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33
 ARG TARGETARCH
 RUN --network=none --mount=type=bind,source=build/apk,target=/locked-apks,readonly \
     cd /locked-apks/${TARGETARCH} \
